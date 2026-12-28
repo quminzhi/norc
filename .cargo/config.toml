@@ -1,0 +1,3 @@
+[alias]
+lc = "test --features practice --test"
+sol = "test --features reference --test"

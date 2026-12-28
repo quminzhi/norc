@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Compile or run a book example independently of the Cargo exercises."""
+
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+parser = argparse.ArgumentParser(description="Run learn/run CHAPTER EXAMPLE at the project root.")
+parser.add_argument("--check", action="store_true", help="Check compilation only")
+parser.add_argument("chapter", type=int)
+parser.add_argument("example", type=int)
+parser.add_argument("args", nargs=argparse.REMAINDER, help="Arguments passed to the example")
+args = parser.parse_args()
+
+book = Path(__file__).resolve().parent / "book"
+if not book.is_dir():
+    sys.exit("No local examples found. Run python3 learn/import_book.py first.")
+matches = list(book.glob(f"{args.chapter:02}_*/ex{args.example:02}_*"))
+if len(matches) != 1:
+    sys.exit("No unique example found. Check the chapter and example numbers in learn/README.md.")
+source = matches[0]
+print(source.relative_to(book.parent.parent), flush=True)
+if source.suffix != ".rs":
+    sys.exit("Open this file directly to read the comparison code, commands, configuration or output.")
+
+code = source.read_text(encoding="utf-8")
+cmd = ["rustc", "--edition=2024", "--crate-name", "demo", str(source)]
+if re.search(r"^\s*#\[test\]", code, re.M):
+    cmd.append("--test")
+elif not re.search(r"^\s*(pub\s+)?fn main\s*\(", code, re.M):
+    if not args.check:
+        sys.exit("This fragment lacks an entry point. Use --check or supply the missing context.")
+    cmd.append("--crate-type=lib")
+
+check_only = args.check or (args.chapter, args.example) in {(15, 7), (15, 8)}
+if re.search(r"\bunsafe\b", re.sub(r"//.*", "", code)):
+    check_only = True
+if check_only:
+    print("Checking compilation only. The program will not run.", flush=True)
+    cmd.append("--emit=metadata")
+
+# Use a fresh working directory for examples that write or remove relative paths.
+with TemporaryDirectory(prefix="rust-study-") as workdir:
+    binary = Path(workdir) / "demo"
+    result = subprocess.run([*cmd, "-o", binary], cwd=workdir)
+    if result.returncode == 0 and not check_only:
+        result = subprocess.run([binary, *args.args], cwd=workdir)
+    sys.exit(result.returncode)

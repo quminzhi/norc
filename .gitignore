@@ -1,0 +1,4 @@
+/target/
+/learn/book/
+.DS_Store
+__pycache__/
