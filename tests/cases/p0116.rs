@@ -1,0 +1,27 @@
+struct Solution;
+
+#[path = "../common/next_tree.rs"]
+mod nodes;
+use nodes::{check, Link};
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0116")]
+fn empty_and_shallow_trees() {
+    check(&[]);
+    check(&[Some(-3)]);
+    check(&[Some(1), Some(2), Some(3)]);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0116")]
+fn joins_across_parent_boundaries() {
+    check(&(1..=7).map(Some).collect::<Vec<_>>());
+    check(&(1..=31).map(Some).collect::<Vec<_>>());
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0116")]
+fn identity_matters_even_for_equal_values() {
+    check(&[Some(0); 15]);
+    check(&[Some(-1), Some(-1), Some(1)]);
+}

@@ -1,0 +1,89 @@
+struct Solution;
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0243")]
+fn nearest_pair() {
+    assert_eq!(
+        Solution::shortest_distance(
+            vec![
+                "practice".to_owned(),
+                "makes".to_owned(),
+                "perfect".to_owned(),
+                "coding".to_owned(),
+                "makes".to_owned()
+            ],
+            "coding".to_owned(),
+            "practice".to_owned()
+        ),
+        3
+    );
+    assert_eq!(
+        Solution::shortest_distance(
+            vec![
+                "practice".to_owned(),
+                "makes".to_owned(),
+                "perfect".to_owned(),
+                "coding".to_owned(),
+                "makes".to_owned()
+            ],
+            "makes".to_owned(),
+            "coding".to_owned()
+        ),
+        1
+    );
+    assert_eq!(
+        Solution::shortest_distance(
+            vec![
+                "practice".to_owned(),
+                "makes".to_owned(),
+                "perfect".to_owned(),
+                "coding".to_owned(),
+                "makes".to_owned()
+            ],
+            "perfect".to_owned(),
+            "makes".to_owned()
+        ),
+        1
+    );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0243")]
+fn repeated_occurrences() {
+    assert_eq!(
+        Solution::shortest_distance(
+            vec!["a".to_owned(), "b".to_owned()],
+            "a".to_owned(),
+            "b".to_owned()
+        ),
+        1
+    );
+    assert_eq!(
+        Solution::shortest_distance(
+            vec![
+                "a".to_owned(),
+                "a".to_owned(),
+                "c".to_owned(),
+                "b".to_owned()
+            ],
+            "a".to_owned(),
+            "b".to_owned()
+        ),
+        2
+    );
+    assert_eq!(
+        Solution::shortest_distance(
+            vec![
+                "z".to_owned(),
+                "a".to_owned(),
+                "b".to_owned(),
+                "a".to_owned(),
+                "c".to_owned(),
+                "z".to_owned()
+            ],
+            "z".to_owned(),
+            "a".to_owned()
+        ),
+        1
+    );
+}

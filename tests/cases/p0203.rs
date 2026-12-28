@@ -1,0 +1,30 @@
+struct Solution;
+
+#[path = "../common/list.rs"]
+mod list_support;
+use list_support::{list, ListNode};
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0203")]
+fn removals_at_both_ends() {
+    assert_eq!(
+        Solution::remove_elements(list(&[1, 2, 6, 3, 4, 5, 6]), 6),
+        list(&[1, 2, 3, 4, 5])
+    );
+    assert_eq!(
+        Solution::remove_elements(list(&[4, 4, 2, 4, 3, 4]), 4),
+        list(&[2, 3])
+    );
+    assert_eq!(Solution::remove_elements(list(&[1, 1, 1]), 1), list(&[]));
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0203")]
+fn empty_or_unchanged() {
+    assert_eq!(Solution::remove_elements(list(&[]), 0), list(&[]));
+    assert_eq!(Solution::remove_elements(list(&[1]), 2), list(&[1]));
+    assert_eq!(
+        Solution::remove_elements(list(&[3, 3, 2]), 0),
+        list(&[3, 3, 2])
+    );
+}

@@ -1,0 +1,90 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "LeetCode | Practice (active problem)",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["test", "--no-run", "--features", "practice", "--test", "${fileBasenameNoExtension}"],
+                "filter": { "name": "${fileBasenameNoExtension}", "kind": "test" }
+            },
+            "args": ["--nocapture", "--test-threads=1"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "LeetCode | Reference (active problem)",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["test", "--no-run", "--features", "reference", "--test", "aggregate"],
+                "env": { "NORC_REFERENCE": "${fileBasenameNoExtension}" },
+                "filter": { "name": "aggregate", "kind": "test" }
+            },
+            "args": ["--nocapture", "--test-threads=1"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "LeetCode | One practice test",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["test", "--no-run", "--features", "practice", "--test", "${fileBasenameNoExtension}"],
+                "filter": { "name": "${fileBasenameNoExtension}", "kind": "test" }
+            },
+            "args": ["--nocapture", "--test-threads=1", "--exact", "${input:testName}"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "LeetCode | One reference test",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["test", "--no-run", "--features", "reference", "--test", "aggregate"],
+                "env": { "NORC_REFERENCE": "${fileBasenameNoExtension}" },
+                "filter": { "name": "aggregate", "kind": "test" }
+            },
+            "args": ["--nocapture", "--test-threads=1", "--exact", "${input:testName}"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Cargo | Run active lab or example",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["build", "--example", "${fileBasenameNoExtension}"],
+                "filter": { "name": "${fileBasenameNoExtension}", "kind": "example" }
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Cargo | Test active lab or example",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": ["test", "--no-run", "--example", "${fileBasenameNoExtension}"],
+                "filter": { "name": "${fileBasenameNoExtension}", "kind": "example" }
+            },
+            "args": ["--nocapture", "--test-threads=1"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Book | Active Rust example",
+            "type": "lldb",
+            "request": "launch",
+            "preLaunchTask": "Book: build active Rust example for debugging",
+            "program": "${workspaceFolder}/target/book-debug/example",
+            "windows": { "program": "${workspaceFolder}/target/book-debug/example.exe" },
+            "cwd": "${workspaceFolder}/target/book-debug/work",
+            "sourceLanguages": ["rust"],
+            "env": { "RUST_TEST_THREADS": "1", "RUST_TEST_NOCAPTURE": "1" }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testName",
+            "type": "promptString",
+            "description": "Exact Rust test name, e.g. equal_values_need_two_indices for p0001"
+        }
+    ]
+}
