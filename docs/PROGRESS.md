@@ -2,6 +2,8 @@
 
 Run the commands below from the repository root. They use Python 3.9+ and the local Rust toolchain. Your history stays in the ignored file `.progress.json`. Back up this file separately if you move to another checkout.
 
+Single-exercise commands and filtered reviews only read headers for the selected exercises. An unrelated draft with an incomplete title can stay open. Totals and suggestions use the whole catalog. If the progress file contains a duplicate exercise ID or field, the tools stop before overwriting either value.
+
 ## Find a problem
 
 ```sh
@@ -54,6 +56,8 @@ Use `--list` to preview a selection, including dates and the local verification 
 
 If you solved a problem on day 1, the planned reviews fall on days 3, 7, 14 and 30. A successful scheduled review starts the next interval from the day you ran it. Completing the fourth scheduled review ends the schedule. Early reviews leave the next date unchanged. A failure is due immediately and a successful retry starts a new cycle. Dates use the machine's local calendar.
 
-`cargo review --check` retests without writing any records or advancing the schedule. Use it for automated checks. The usual review updates each completed target with an identifiable test result. A build that stops before the batch runs exits with an error and may leave untested records unchanged.
+`cargo review --check` retests without writing any records or advancing the schedule. Use it for automated checks.
+
+`cargo done` and `cargo review` keep an exercise's previous record and review date if compilation or launch fails, no tests run, the report is ambiguous, or the files change during testing. The command exits with an error and lists the affected exercises. In a batch, other exercises with clear results still update. A reported test failure makes the exercise due again today.
 
 The local result is `passed` or `failed` for the latest checked files. It becomes `changed` when their contents differ. Editing a reference solution alone has no effect on a practice result. Older records show `unverified` until checked. If another branch omits an exercise, its record is preserved and excluded from this checkout's totals until the file returns.

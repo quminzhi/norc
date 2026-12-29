@@ -6,6 +6,11 @@ rust-version = "1.95"
 publish = false
 build = "tools/build.rs"
 
+# Each practice test is a tiny crate. Its incremental cache costs more than
+# rebuilding it. The verify alias opts back in for the large combined suite.
+[profile.dev]
+incremental = false
+
 [features]
 practice = []
 reference = ["practice"]

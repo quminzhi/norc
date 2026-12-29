@@ -14,12 +14,28 @@
             "problemMatcher": "$rustc"
         },
         {
+            "label": "Cargo: test labs and worked examples",
+            "type": "process",
+            "command": "cargo",
+            "args": ["smoke"],
+            "group": "test",
+            "problemMatcher": ["$rustc", "$rust-panic"]
+        },
+        {
             "label": "LeetCode: test active practice",
             "type": "process",
             "command": "cargo",
             "args": ["lc", "${fileBasenameNoExtension}", "--", "--nocapture", "--test-threads=1"],
             "group": { "kind": "test", "isDefault": true },
             "problemMatcher": ["$rustc", "$rust-panic"]
+        },
+        {
+            "label": "LeetCode: debug active practice in terminal LLDB",
+            "type": "process",
+            "command": "cargo",
+            "args": ["debug", "lc", "${fileBasenameNoExtension}", "--", "--nocapture", "--test-threads=1"],
+            "presentation": { "focus": true },
+            "problemMatcher": "$rustc"
         },
         {
             "label": "LeetCode: test active reference",
@@ -45,7 +61,7 @@
             "problemMatcher": ["$rustc", "$rust-panic"]
         },
         {
-            "label": "LeetCode: copy active submission (macOS)",
+            "label": "LeetCode: copy practice submission (macOS)",
             "type": "process",
             "command": "cargo",
             "args": ["export", "${fileBasenameNoExtension}", "--copy"],

@@ -56,5 +56,7 @@ fn three_digit_repeats_and_maximum_decoded_length() {
     }
     let decoded = Solution::decode_string("200[250[ab]]".into());
     assert_eq!(decoded.len(), 100_000);
-    assert!(decoded.as_bytes().chunks_exact(2).all(|pair| pair == b"ab"));
+    let (pairs, remainder) = decoded.as_bytes().as_chunks::<2>();
+    assert!(remainder.is_empty());
+    assert!(pairs.iter().all(|pair| pair == b"ab"));
 }

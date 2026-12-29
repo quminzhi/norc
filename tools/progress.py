@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import date, timedelta
 from hashlib import sha256
 import json
@@ -12,7 +12,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from catalog import ROOT, WORKED, exercises
+from catalog import ROOT, WORKED, exercises, read_exercise, valid_id
+from locks import project_lock
 from topics import load_topics
 
 
@@ -22,11 +23,21 @@ DATES = ("last_verified", "last_reviewed", "next_review")
 FIELDS = {"status", "review", "attempts", "verification", "fingerprint", "stage", *DATES}
 
 
+def unique_object(pairs):
+    """Reject duplicate exercise IDs and fields before a write can lose history."""
+    data = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError(f"Duplicate key {key!r}")
+        data[key] = value
+    return data
+
+
 def load(path):
     if not path.exists():
         return {}
     try:
-        records = json.loads(path.read_text(encoding="utf-8"))
+        records = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except ValueError as exc:
         raise ValueError(f"Invalid {path.name}. Check the JSON. {exc}") from exc
     if not isinstance(records, dict):
@@ -34,7 +45,7 @@ def load(path):
     # A valid record may belong to another branch. Keep it through future writes.
     for key, row in records.items():
         try:
-            if (not re.fullmatch(r"p[0-9]{4}", key) or key == "p0000"
+            if (not valid_id(key)
                     or not isinstance(row, dict) or set(row) - FIELDS
                     or row.get("status") not in ("learning", "solved", "accepted")
                     or not isinstance(row.get("review"), bool)
@@ -57,15 +68,7 @@ def load(path):
 @contextmanager
 def edit(path):
     """Lock the short read/modify/replace step, never a Cargo invocation."""
-    folder = path.parent / "target"
-    folder.mkdir(exist_ok=True)
-    with (folder / "progress.lock").open("a+b") as lock:
-        if sys.platform == "win32":
-            import msvcrt
-            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(lock, fcntl.LOCK_EX)
+    with project_lock(path.parent, "progress"):
         records = load(path)
         before = json.dumps(records, indent=2, sort_keys=True)
         yield records
@@ -219,6 +222,17 @@ def suggest(root, problems, records, args):
         print("All exercises completed. Run cargo review to practice again.")
 
 
+def test_summaries(output):
+    """Keep unknown and empty reports distinct from genuine test failures."""
+    for line in re.findall(r"^test result: (.*)$", output, re.M):
+        if re.match(r"ok\. [1-9]\d* passed; 0 failed; \d+ ignored\b", line):
+            yield True
+        elif re.match(r"FAILED\. \d+ passed; [1-9]\d* failed; \d+ ignored\b", line):
+            yield False
+        else:
+            yield None
+
+
 def practice(root, keys):
     if len(keys) == 1:
         cmd = ["cargo", "lc", keys[0]]
@@ -228,42 +242,58 @@ def practice(root, keys):
             cmd.extend(["--test", key])
     result = subprocess.run(cmd, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(result.stdout, end="")
-    # Cargo can return success when the test harness ran zero tests.
-    pattern = r"^test result: ok\. [1-9]\d* passed;"
-    if not result.returncode and len(re.findall(pattern, result.stdout, re.M)) == len(keys):
-        return dict.fromkeys(keys, True)
-    if len(keys) == 1:
-        return {keys[0]: False}
-    # Match each report to Cargo's actual target. An aborted build can leave
-    # targets untested, so never guess their status from their command-line order.
-    runs = re.split(r"^\s*Running tests[/\\](p\d{4})\.rs\s", result.stdout, flags=re.M)
-    outcomes = {k: bool(re.search(pattern, report, re.M))
-                for k, report in zip(runs[1::2], runs[2::2]) if k in keys}
-    if result.returncode and all(outcomes.values()):
-        raise ValueError("Cargo failed before all test results could be verified.")
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    runs = re.split(r"^\s*Running tests[/\\](p\d{4})\.rs\s", output, flags=re.M)
+    if len(runs) == 1:
+        # Quiet Cargo can omit target names. Never assign mixed results by order.
+        summaries = list(test_summaries(output))
+        if not result.returncode and summaries == [True] * len(keys):
+            return dict.fromkeys(keys, True)
+        if len(keys) == 1 and summaries == [False]:
+            return {keys[0]: False}
+        return {}
+
+    counts = Counter(runs[1::2])
+    outcomes = {}
+    for key, report in zip(runs[1::2], runs[2::2]):
+        if key in keys and counts[key] == 1:
+            summaries = list(test_summaries(report))
+            if len(summaries) == 1 and summaries[0] is not None:
+                outcomes[key] = summaries[0]
+    if result.returncode and len(outcomes) == len(keys) and all(outcomes.values()):
+        return {}
     return outcomes
 
 
 def verify(root, path, keys, args, today):
     digests = {key: fingerprint(root, key) for key in keys}
     results = practice(root, keys)
-    success = len(results) == len(keys) and all(results.values())
+    missing = set(keys) - results.keys()
     reviewing = args.command == "review"
-    if not (reviewing and args.check):
-        with edit(path) as records:
-            for key, passed in results.items():
-                row = records.get(key, {})
-                if (reviewing or not passed) and row.get("status") not in ("solved", "accepted"):
-                    continue
-                if not reviewing and passed:
-                    row["status"] = "accepted" if args.accepted or row.get("status") == "accepted" else "solved"
-                    row["review"] = args.review or row.get("review", False)
-                    if args.attempts is not None:
-                        row["attempts"] = args.attempts
-                record(row, today, passed, digests[key], reviewing)
-                records[key] = row
-                print(describe(key, row, local=local_status(root, key, row)))
-    if not success:
+    updates = nullcontext() if reviewing and args.check else edit(path)
+    with updates as records:
+        for key, passed in results.items():
+            if fingerprint(root, key) != digests[key]:
+                print(f"{key} changed during testing. Run it again.")
+                missing.add(key)
+                continue
+            if records is None:
+                continue
+            row = records.get(key, {})
+            if (reviewing or not passed) and row.get("status") not in ("solved", "accepted"):
+                continue
+            if not reviewing and passed:
+                row["status"] = "accepted" if args.accepted or row.get("status") == "accepted" else "solved"
+                row["review"] = args.review or row.get("review", False)
+                if args.attempts is not None:
+                    row["attempts"] = args.attempts
+            record(row, today, passed, digests[key], reviewing)
+            records[key] = row
+            print(describe(key, row, local=row["verification"]))
+    if missing:
+        raise ValueError(f"No reliable test result for {', '.join(sorted(missing))}. "
+                         "Progress for those exercises is unchanged.")
+    if not all(results.values()):
         raise ValueError("Practice verification failed. Check the results above.")
 
 
@@ -302,53 +332,73 @@ def arguments(argv):
     return parser.parse_args(argv)
 
 
-def main(argv=None, root=ROOT, today=None):
-    args = arguments(argv)
-    today = today or date.today()
-    path = root / ".progress.json"
-    problems = exercises(root)
-    records = load(path)
-    absent = records.keys() - problems.keys()
-    if absent:
-        print(f"Kept {len(absent)} record(s) outside this checkout.", file=sys.stderr)
-        records = {k: r for k, r in records.items() if k in problems}
-    if args.command == "next":
-        return suggest(root, problems, records, args)
-    if args.command == "review":
-        keys = sorted(k for k, row in records.items() if row["status"] != "learning"
-                      and (not args.flagged or row["review"])
-                      and (not args.due or due(row, today))
-                      and (not args.failed or row.get("verification") == "failed")
-                      and (not args.changed or local_status(root, k, row) in ("changed", "unverified")))
-        if not keys:
-            print("No matching completed exercises.")
-        elif args.list:
-            for key in keys:
-                print(describe(key, records[key], problems[key].title, local_status(root, key, records[key])))
-        else:
-            verify(root, path, keys, args, today)
-        return
-    if args.command == "stats":
-        return summary(root, problems, records, today, True)
-    key = args.id if args.command == "done" else args.learning or args.review or args.clear_review
-    if key is None:
-        return summary(root, problems, records, today, False)
-    if key not in problems:
-        raise ValueError(f"Unknown exercise {key!r}. Use an ID such as p0001.")
-    if args.command == "done":
-        if args.attempts is not None and args.attempts < 1:
-            raise ValueError("The number of attempts must be positive.")
-        return verify(root, path, [key], args, today)
+def review(root, path, records, args, today):
+    keys = []
+    for key, row in sorted(records.items()):
+        if (row["status"] == "learning" or (args.flagged and not row["review"])
+                or (args.due and not due(row, today))
+                or (args.failed and row.get("verification") != "failed")):
+            continue
+        local = local_status(root, key, row) if args.list or args.changed else None
+        if args.changed and local not in ("changed", "unverified"):
+            continue
+        item = read_exercise(root, key)
+        keys.append(key)
+        if args.list:
+            print(describe(key, row, item.title, local))
+    if not keys:
+        print("No matching completed exercises.")
+    elif not args.list:
+        verify(root, path, keys, args, today)
+
+
+def mark(path, key, args):
     with edit(path) as records:
         if args.learning:
             if records.get(key, {}).get("status") in ("solved", "accepted"):
                 raise ValueError(f"{key} is complete. Use --review to revisit it.")
-            records[key] = {"status": "learning", "review": False}
+            records.setdefault(key, {"status": "learning", "review": False})
         else:
             if records.get(key, {}).get("status") not in ("solved", "accepted"):
                 raise ValueError(f"Run cargo done {key} before setting a review flag.")
             records[key]["review"] = bool(args.review)
     print(describe(key, records[key]))
+
+
+def in_checkout(records, present):
+    absent = records.keys() - present
+    if absent:
+        print(f"Kept {len(absent)} record(s) outside this checkout.", file=sys.stderr)
+        return {k: row for k, row in records.items() if k in present}
+    return records
+
+
+def main(argv=None, root=ROOT, today=None):
+    args = arguments(argv)
+    today = today or date.today()
+    path = root / ".progress.json"
+    if args.command == "progress":
+        key = args.learning or args.review or args.clear_review
+        if key is not None:
+            read_exercise(root, key)
+            return mark(path, key, args)
+
+    records = load(path)
+    if args.command == "done":
+        read_exercise(root, args.id)
+        if args.attempts is not None and args.attempts < 1:
+            raise ValueError("The number of attempts must be positive.")
+        return verify(root, path, [args.id], args, today)
+
+    # Only summaries and suggestions need every exercise's metadata.
+    if args.command == "review":
+        present = {key for key in records if (root / f"tests/{key}.rs").is_file()}
+        return review(root, path, in_checkout(records, present), args, today)
+    problems = exercises(root)
+    records = in_checkout(records, problems.keys())
+    if args.command == "next":
+        return suggest(root, problems, records, args)
+    return summary(root, problems, records, today, args.command == "stats")
 
 
 if __name__ == "__main__":

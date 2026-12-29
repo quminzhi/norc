@@ -64,9 +64,7 @@ def main(argv=None):
         run("Compiler errors and repairs", "cargo", "errors")
         for folder in ("tools", "learn"):
             run(f"Offline tests in {folder}", sys.executable, "-m", "unittest", "discover", "-s", folder)
-        run("Labs and examples", "cargo", "test", "--locked", "--examples")
-        run("Worked exercises in practice mode", "cargo", "test", "--locked", "--features",
-            "practice", "--test", "p1480", "--test", "p2235")
+        run("Labs, examples and worked exercises", "cargo", "smoke")
 
     run("All reference tests", "cargo", "verify", "--locked", "--quiet")
     if not args.shared and not args.pre_push:

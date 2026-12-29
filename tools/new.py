@@ -6,6 +6,7 @@ from string import Template
 import sys
 
 from catalog import ROOT, INTERFACES, LEVELS, Exercise, exercises, render, write_index
+from locks import project_lock
 from topics import INDEX, TABLE, check_tags, load_topics, validate_topics, write_topics
 
 
@@ -17,6 +18,13 @@ def create(key, title, difficulty, interface="Rust", slug=None, root=ROOT,
     ex = Exercise(key, title, difficulty, f"https://leetcode.com/problems/{slug}/", interface)
     tags = (algorithm.split(","), rust.split(","))
     check_tags(key, tags)
+    # Take the lock before reading either index and hold it through rollback.
+    with project_lock(root, "catalog"):
+        return _create(root, ex, tags)
+
+
+def _create(root, ex, tags):
+    key = ex.id
     test = root / f"tests/{key}.rs"
     cases = root / f"tests/cases/{key}.rs"
     answer = root / f"solutions/{key}.rs"
@@ -29,10 +37,10 @@ def create(key, title, difficulty, interface="Rust", slug=None, root=ROOT,
         raise ValueError("Check existing edits to tests/README.md before adding an exercise")
     validate_topics(root, items)
     topics = load_topics(root)
-    note = INTERFACES[interface]
+    note = INTERFACES[ex.interface]
     template = Template((root / "template.rs").read_text(encoding="utf-8"))
     practice = template.substitute(
-        number=int(key[1:]), title=title, difficulty=difficulty, url=ex.url, id=key,
+        number=int(key[1:]), title=ex.title, difficulty=ex.difficulty, url=ex.url, id=key,
         note=note.removeprefix("//") + "\n//" if note else "",
     )
     shared = f"""struct Solution;

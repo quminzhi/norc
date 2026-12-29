@@ -8,6 +8,9 @@ import re
 import sys
 from tempfile import NamedTemporaryFile
 
+from locks import project_lock
+from rust_source import UNFINISHED, mask_source, split_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKED = frozenset({"p1480", "p2235"})
@@ -19,6 +22,10 @@ INTERFACES = {
 LEVELS = ("Easy", "Medium")
 
 
+def valid_id(key):
+    return key != "p0000" and re.fullmatch(r"p[0-9]{4}", key) is not None
+
+
 @dataclass(frozen=True)
 class Exercise:
     id: str
@@ -28,7 +35,7 @@ class Exercise:
     interface: str
 
     def __post_init__(self):
-        if not re.fullmatch(r"p[0-9]{4}", self.id) or self.id == "p0000":
+        if not valid_id(self.id):
             raise ValueError(f"{self.id!r}: expected a problem ID from p0001 to p9999")
         if (
             not self.title.strip()
@@ -46,17 +53,35 @@ class Exercise:
         return f"// {int(self.id[1:])}. {self.title}"
 
 
+def exercise_path(root, key):
+    if not valid_id(key) or not (root / "tests" / f"{key}.rs").is_file():
+        raise ValueError(f"Unknown exercise {key!r}. Use an ID such as p0001.")
+    return root / "tests" / f"{key}.rs"
+
+
+def parse_header(path, lines):
+    lines = iter(lines)
+    title, link, note = (next(lines, "").rstrip() for _ in range(3))
+    match = re.fullmatch(r"// ([1-9][0-9]{0,3})\. (.+) \((Easy|Medium)\)", title)
+    if not match or path.stem != f"p{int(match[1]):04d}" or not link.startswith("// "):
+        raise ValueError(f"{path.name}: check the problem number, title, difficulty and URL")
+    interface = next((name for name, text in INTERFACES.items() if note == text), "Rust")
+    return Exercise(path.stem, match[2], match[3], link[3:], interface)
+
+
+def read_exercise(root, key):
+    """Read one exercise header independently of drafts in the other files."""
+    path = exercise_path(root, key)
+    with path.open(encoding="utf-8") as source:
+        return parse_header(path, source)
+
+
 def exercises(root=ROOT):
     """Return all exercises without inspecting the learner's implementation."""
     items = {}
     for path in sorted((root / "tests").glob("p*.rs")):
         with path.open(encoding="utf-8") as source:
-            title, link, note = (source.readline().rstrip() for _ in range(3))
-        match = re.fullmatch(r"// ([1-9][0-9]{0,3})\. (.+) \((Easy|Medium)\)", title)
-        if not match or path.stem != f"p{int(match[1]):04d}" or not link.startswith("// "):
-            raise ValueError(f"{path.name}: check the problem number, title, difficulty and URL")
-        interface = next((name for name, text in INTERFACES.items() if note == text), "Rust")
-        items[path.stem] = Exercise(path.stem, match[2], match[3], link[3:], interface)
+            items[path.stem] = parse_header(path, source)
     if not items:
         raise ValueError("No exercises found in tests/")
     return items
@@ -114,25 +139,24 @@ def write_index(root, items):
 def validate_pair(root, ex):
     key = ex.id
     exercise = (root / f"tests/{key}.rs").read_text(encoding="utf-8")
-    practice, marker, tail = exercise.rpartition("// Local tests only")
+    practice, _ = split_source(exercise, key)
     tests = (root / f"tests/cases/{key}.rs").read_text(encoding="utf-8")
     reference = (root / f"solutions/{key}.rs").read_text(encoding="utf-8")
-    if not marker or tail.strip() != f'include!("cases/{key}.rs");':
-        raise ValueError(f"tests/{key}.rs: missing or incorrect shared case include")
     if 'feature = "reference"' in exercise or '../solutions/' in exercise:
         raise ValueError(f"tests/{key}.rs: remove the old reference switch")
-    if not re.search(r"^\s*#\[test\]", tests, re.M):
+    case_code, _ = mask_source(tests)
+    if not re.search(r"^\s*#\[test\]", case_code, re.M):
         raise ValueError(f"tests/cases/{key}.rs: add at least one test")
     # A learner may remove ignore attributes to include the tests in a default run.
     guard = f'#[cfg_attr(not(feature = "practice"), ignore = "cargo lc {key}")]'
-    for attr in re.findall(r"^\s*(#\[.*\bignore\b.*\])", tests, re.M):
-        if attr != guard:
+    for attr in re.finditer(r"^\s*(#\[.*\bignore\b.*\])", case_code, re.M):
+        if tests[attr.start(1):attr.end(1)] != guard:
             raise ValueError(f"tests/cases/{key}.rs: invalid practice guard, expected {guard}")
     if not reference.startswith(ex.heading + "\n"):
         raise ValueError(f"solutions/{key}.rs: expected {ex.heading}")
-    for folder, source in (("solutions", reference), ("tests/cases", tests)):
-        code = re.sub(r"^\s*//.*", "", source, flags=re.M)
-        if re.search(r"\b(?:todo|unimplemented)\s*!", code):
+    reference_code, _ = mask_source(reference)
+    for folder, code in (("solutions", reference_code), ("tests/cases", case_code)):
+        if UNFINISHED.search(code):
             raise ValueError(f"{folder}/{key}.rs: replace unfinished code or tests")
     if "// TODO: Summarize the problem" in practice:
         raise ValueError(f"tests/{key}.rs: write an English problem summary")
@@ -166,9 +190,10 @@ if __name__ == "__main__":
     try:
         if args.write:
             from topics import load_topics, write_topics
-            items = exercises()
-            write_topics(ROOT, load_topics(ROOT), items)
-            write_index(ROOT, items)
+            with project_lock(ROOT, "catalog"):
+                items = exercises()
+                write_topics(ROOT, load_topics(ROOT), items)
+                write_index(ROOT, items)
         else:
             print(f"Checked {validate()} exercises with cases, references and topics.")
     except (OSError, ValueError) as error:

@@ -11,11 +11,11 @@ learn/run 2 2            # Hello, world!
 learn/run 2 8            # Mutate an integer through a reference
 learn/run 6 11           # Observe the last use of a shared borrow
 learn/run --check 6 13   # Inspect the expected E0502 diagnostic
-learn/run 8 2 hello      # Supply a command-line argument
+learn/run 8 2 --help     # Pass --help to the example
 learn/run 24 20          # Test an expected panic
 ```
 
-The two numbers select a chapter and a code block. The index includes commands, C comparisons and output, so the first Rust program in chapter 2 is block 2. Open non-Rust blocks directly in an editor.
+The two numbers select a chapter and a code block. The index includes commands, C comparisons and output, so the first Rust program in chapter 2 is block 2. Open non-Rust blocks directly in an editor. Put `--check` before the chapter number. Arguments after the block number go to the example or its Rust test harness.
 
 **Try changing one line.** In chapter 6, open `ex11` and uncomment the final print statement. Run `learn/run --check 6 11`. Notice how using the reference again after a mutation extends the borrow. Move the print before the mutation and repeat the check.
 
@@ -56,9 +56,13 @@ The two numbers select a chapter and a code block. The index includes commands, 
 - After chapters 13, 14 and 18, try [Two Sum](../tests/p0001.rs). What does `HashMap::get` borrow?
 - After chapter 19, try [Reverse Linked List](../tests/p0206.rs). Track the owner of the unprocessed tail after each step.
 
+## Debug a book example
+
+Open a runnable Rust file under `learn/book/` in VS Code. Set a breakpoint, select **Book | Active Rust example** in **Run and Debug**, and press **F5**. The build task runs `learn/run --debug-build FILE`. It clears the previous executable and compiles the active example with debug symbols. If the task fails, resolve the reported error before restarting. The debugger runs in `target/book-debug/work/`, where files persist across sessions. See the [debugging guide](../docs/DEBUGGING.md) for labs and LeetCode.
+
 ## Running and keeping examples
 
-The runner uses a fresh temporary working directory for each invocation. Relative files disappear when the run finishes. Tests use the Rust test harness. Blocks marked `no_run` or containing `unsafe` receive a compilation check only. Review code before running it. A temporary directory is not a security sandbox.
+The numbered command `learn/run CHAPTER EXAMPLE` uses a fresh temporary working directory for each invocation. Relative files disappear when the run finishes. Tests use the Rust test harness. Blocks marked `no_run` or containing `unsafe` receive a compilation check only. Review code before running it. A temporary directory is not a security sandbox.
 
 Some fragments need a larger project, external crates or nightly Rust. The importer preserves hidden setup lines and deliberate errors. It checks the source layout against the indexed edition of 600 blocks, including 487 Rust examples. A changed edition may require updating the index and special-case notes.
 

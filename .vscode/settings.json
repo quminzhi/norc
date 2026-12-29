@@ -4,7 +4,7 @@
         "editor.codeLens": true
     },
     "rust-analyzer.cargo.features": ["practice"],
-    "rust-analyzer.check.command": "check",
+    "rust-analyzer.check.overrideCommand": ["python3", "tools/check_saved.py", "{saved_file}"],
     "rust-analyzer.checkOnSave": true,
     "rust-analyzer.lens.debug.enable": true,
     "rust-analyzer.debug.engine": "vadimcn.vscode-lldb",

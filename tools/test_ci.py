@@ -23,7 +23,7 @@ class CiTests(unittest.TestCase):
         shared = self.commands("--shared")
         self.assertIn(["cargo", "verify", "--locked", "--quiet"], shared)
         self.assertIn(["cargo", "errors"], shared)
-        self.assertTrue(any("p1480" in cmd and "p2235" in cmd for cmd in shared))
+        self.assertIn(["cargo", "smoke"], shared)
         self.assertFalse(any("tools/progress.py" in cmd for cmd in shared))
         local = self.commands()
         self.assertEqual(local[:-1], shared)

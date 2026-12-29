@@ -7,7 +7,7 @@ impl Solution {
     pub fn calculate(s: String) -> i32 {
         let (mut total, mut term, mut number) = (0i64, 0i64, 0i64);
         let mut op = b'+';
-        for c in s.bytes().chain([b'+']) {
+        for c in s.bytes().chain(std::iter::once(b'+')) {
             if c == b' ' {
                 continue;
             }

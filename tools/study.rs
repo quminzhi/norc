@@ -6,7 +6,20 @@ fn main() -> ExitCode {
     let mut args = env::args_os().skip(1);
     let mut python = Command::new("python3");
     let mut cargo = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
-    let command = match args.next().as_deref().and_then(|s| s.to_str()) {
+    let mut action = args.next().and_then(|s| s.into_string().ok());
+    if action.as_deref() == Some("debug") {
+        cargo.args(["--config", ".cargo/lldb.toml"]);
+        action = args.next().and_then(|s| s.into_string().ok());
+        if !matches!(action.as_deref(), Some("lc" | "sol" | "example")) {
+            eprintln!(
+                "Usage: cargo debug <lc|sol> pNNNN [test filter] or cargo debug example NAME"
+            );
+            return ExitCode::from(2);
+        }
+    }
+    let command = match action.as_deref() {
+        Some("lc") => cargo.arg("lc"),
+        Some("example") => cargo.args(["run", "--example"]),
         Some("sol") => {
             let Some(key) = args.next().and_then(|s| s.into_string().ok()) else {
                 eprintln!("Usage: cargo sol pNNNN [test filter]");
@@ -56,6 +69,7 @@ fn main() -> ExitCode {
         Some("exercise") => python.arg("tools/new.py"),
         Some("export") => python.arg("tools/export.py"),
         Some("errors") => python.arg("tools/errors.py"),
+        Some("doctor") => python.arg("tools/doctor.py"),
         Some("ci") => python.arg("tools/ci.py"),
         Some(cmd @ ("progress" | "next" | "done" | "review" | "stats")) => {
             python.arg("tools/progress.py").arg(cmd)

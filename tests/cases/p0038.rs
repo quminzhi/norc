@@ -39,14 +39,15 @@ fn decode_each_term_back_to_its_predecessor() {
         let term = Solution::count_and_say(n);
         let mut decoded = String::new();
         let mut last = None;
-        assert_eq!(term.len() % 2, 0);
-        for pair in term.as_bytes().chunks_exact(2) {
-            assert!(matches!(pair[0], b'1'..=b'3'));
-            assert_ne!(last, Some(pair[1]), "split run at term {n}");
-            last = Some(pair[1]);
+        let (pairs, remainder) = term.as_bytes().as_chunks::<2>();
+        assert!(remainder.is_empty(), "missing digit at term {n}");
+        for &[count, digit] in pairs {
+            assert!(matches!(count, b'1'..=b'3'));
+            assert_ne!(last, Some(digit), "split run at term {n}");
+            last = Some(digit);
             decoded.extend(std::iter::repeat_n(
-                char::from(pair[1]),
-                usize::from(pair[0] - b'0'),
+                char::from(digit),
+                usize::from(count - b'0'),
             ));
         }
         assert_eq!(decoded, previous, "term {n}");

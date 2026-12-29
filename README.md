@@ -1,27 +1,42 @@
 # norc
 
+[中文上手指南](docs/START.zh-CN.md) · [Study roadmap](ROADMAP.md) · [Practice by topic](docs/TOPICS.md)
+
 Learn Rust through [language examples](learn/README.md) and [algorithm practice](tests/README.md). The exercise set covers **316 Easy and Medium algorithms** among LeetCode problems 1–400. Each exercise has an English problem summary, a Rust template, tests, and a separate [reference implementation](solutions/) with a short explanation and complexity analysis.
+
+## Get started
+
+With rustup, the [toolchain file](rust-toolchain.toml) selects Rust 1.95.0 and the required components. The study commands use Python 3.9+ and the standard library. Run these commands at the project root.
+
+```sh
+cargo doctor                                 # Diagnose the compiler, linker and tools
+cargo smoke                                  # Check the labs, examples and two warmups
+cargo run --example 01_move_and_copy         # Try the first Rust lab
+cargo lc p0001                               # Test the existing Two Sum implementation
+cargo next --web --easy                      # Choose a practice problem
+```
+
+If Cargo cannot start, run `python3 tools/doctor.py` directly. Follow the [study roadmap](ROADMAP.md) or try the [VS Code and terminal debugging guide](docs/DEBUGGING.md). The [book examples](learn/README.md) are optional.
 
 ## Try one problem
 
-Use stable Rust and Cargo. The algorithm exercises use only the standard library. Run commands at the project root.
-
-1. Open [Two Sum](tests/p0001.rs). Read the contract and replace `todo!()` with your implementation.
-2. Run `cargo lc p0001`. An untouched template intentionally fails with `not yet implemented`.
-3. Compare your approach with the [reference](solutions/p0001.rs). Run `cargo sol p0001` to check it against the same tests.
+1. Open [Palindrome Number](tests/p0009.rs). Read the contract and replace `todo!()` with your implementation.
+2. Run `cargo lc p0009`. An untouched template intentionally fails with `not yet implemented`.
+3. Compare your approach with the [reference](solutions/p0009.rs). Run `cargo sol p0009` to check it against the same tests. Use `cargo done p0009` to retest and [record your progress](docs/PROGRESS.md).
 
 ```sh
 cargo lc p0001 equal_values_need_two_indices   # One test group
 cargo lc p0001 -- --nocapture                 # Show dbg! output
 cargo sol p0001                               # Reference implementation
-cargo test --features reference               # All references
+cargo verify                                 # All references
+cargo verify -- p0001:: p0009::              # Reuse the suite for selected references
 ```
 
-The [Cargo aliases](.cargo/config.toml) select different implementations at compile time. `lc` enables the practice tests. `sol` also enables `reference`, which loads the matching file from `solutions/`. A plain `cargo test` skips exercises marked as pending. An ignored test has not verified your code. To include a completed exercise in the default run, remove its `#[cfg_attr(not(feature = "practice"), ignore = ...)]` lines and keep the `#[test]` attributes.
+The [Cargo aliases](.cargo/config.toml) select different implementations at compile time. `lc` tests your code in `tests/`. `sol` runs the same cases against the matching file from `solutions/`. A plain `cargo test` skips practice tests marked as ignored. Use `cargo review --check` to retest completed exercises without changing progress.
 
 ## Submitting on LeetCode
 
-For problems with a Rust template, copy your imports, helpers, and implementation above `// Local tests only`. Leave out the project-specific `#[cfg(...)]` attributes and the local fixtures. The online judge supplies types such as `ListNode` and `TreeNode`. For design problems, include the data structure as well as its methods.
+Use `cargo export p0001` to print the submission or `cargo export p0001 --copy` to copy it on macOS. Keep helpers above `// Local tests only`. The exporter checks that only the matching test include follows this line before it writes to the clipboard. The online judge supplies types such as `ListNode` and `TreeNode`. For design problems, include the data structure as well as its methods.
 
 The [index](tests/README.md) marks local adaptations and Premium problems. Check the web editor's signature before submitting those. The tests exercise examples and edge cases, including alternative valid outputs, graph identity and repeated method calls. They do not prove time bounds or statistical uniformity.
 
@@ -40,16 +55,8 @@ The two worked examples beyond problem 400 are retained for warm-up. To study la
 
 ## Add another exercise
 
-Copy `template.rs` to a new file under `tests/`, for example `cp -n template.rs tests/p0704.rs`. Add a problem description, paste the Rust starter code, and replace the placeholder test with assertions. Cargo discovers the file automatically. Run `cargo lc p0704`.
+Run `cargo exercise p0704 "Binary Search" Easy` to create the practice file, shared cases and reference template. Fill in the prompt and signature in `tests/p0704.rs`, add assertions in `tests/cases/p0704.rs`, and run `cargo lc p0704`. Complete `solutions/p0704.rs` before running all reference tests.
 
 ## Checks
 
-```sh
-cargo check --tests
-cargo clippy --tests --features practice -- -D warnings
-cargo clippy --tests --features reference -- -D warnings
-cargo fmt --check
-rustfmt --edition 2021 --check solutions/*.rs
-```
-
-Reference files are loaded with `include!`, so format them separately. Tests use Rust 2021. The optional [book examples](learn/README.md) use Rust 2024 and a small Python 3 runner.
+Run `cargo ci` for [project checks](docs/CHECKS.md), including formatting, Clippy, labs, worked exercises, reference tests and a read-only review of your completed exercises.

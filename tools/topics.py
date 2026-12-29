@@ -2,12 +2,14 @@
 
 import argparse
 from collections import defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
 
 from catalog import ROOT, exercises
+from locks import project_lock
 
 
 TABLE = "tests/topics.tsv"
@@ -111,9 +113,10 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true", help=f"Regenerate {INDEX}")
     args = parser.parse_args()
     try:
-        problems = exercises(ROOT)
-        if args.write:
-            write_topics(ROOT, load_topics(ROOT), problems)
-        print(f"Checked topics for {validate_topics(ROOT, problems)} exercises.")
+        with project_lock(ROOT, "catalog") if args.write else nullcontext():
+            problems = exercises(ROOT)
+            if args.write:
+                write_topics(ROOT, load_topics(ROOT), problems)
+            print(f"Checked topics for {validate_topics(ROOT, problems)} exercises.")
     except (OSError, ValueError) as error:
         sys.exit(str(error))

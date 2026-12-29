@@ -1,7 +1,10 @@
 [alias]
 lc = "test --features practice --test"
 sol = "run --quiet --example study -- sol"
-verify = "test --features aggregate --test aggregate"
+verify = "test --config profile.test.incremental=true --features aggregate --test aggregate"
+smoke = "test --locked --features practice --examples --test p1480 --test p2235"
+debug = "run --quiet --example study -- debug"
+doctor = "run --quiet --example study -- doctor"
 progress = "run --quiet --example study -- progress"
 done = "run --quiet --example study -- done"
 next = "run --quiet --example study -- next"

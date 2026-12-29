@@ -1,6 +1,8 @@
-# Rust debugging in VS Code
+# Rust debugging in VS Code and the terminal
 
 Open the folder containing `Cargo.toml` and `.vscode/` with **File → Open Folder** or `code .`. Enable the [recommended extensions](../.vscode/extensions.json), rust-analyzer and CodeLLDB. Run **Tasks: Run Build Task** (⇧⌘B on macOS) to check practice code and Cargo examples.
+
+On save, [the check command](../tools/check_saved.py) selects the current exercise, its shared cases, the matching reference or the active Cargo example. A syntax error in a different practice file will not block a single-target check. Changes to shared fixtures trigger the full practice check. Run `cargo ci` to check both practice and reference code.
 
 ## First breakpoint
 
@@ -30,6 +32,20 @@ For a test in `tests/cases/`, keep the case file active and use **F5** with **On
 
 The [workspace settings](../.vscode/settings.json) keep rust-analyzer in practice mode. A reference file may appear inactive in the editor. Its breakpoints apply when you choose **Reference**. The two targets compile independently and use the same test cases.
 
+## Terminal LLDB
+
+The `cargo debug` commands load the selected executable and wait at an LLDB prompt. Only these commands use the [debug runner](../.cargo/lldb.toml). On macOS they start the Apple debugger through `xcrun`, even when Homebrew LLVM appears first on PATH. Other platforms use `rust-lldb` and need LLDB installed.
+
+```sh
+cargo debug example playground
+cargo debug lc p0001 -- --exact equal_values_need_two_indices
+cargo debug sol p0001 -- --exact equal_values_need_two_indices
+```
+
+Choose one command. For the playground, enter `breakpoint set --file playground.rs --line 5`, then `run`. Use `frame variable value total` and `next` at the breakpoint. For Two Sum, the practice and reference files share a basename. Specify the full source path or use `breakpoint set --func-regex 'Solution::two_sum'`. Type `quit` to leave LLDB.
+
+The VS Code task **LeetCode: debug active practice in terminal LLDB** opens the same terminal debugger for the active exercise. It works independently of the CodeLLDB extension.
+
 ## Cargo from the terminal
 
 Use [playground.rs](../examples/playground.rs) for small programs. Cargo also discovers new files such as `examples/ownership.rs` automatically. Run that example with `cargo run --example ownership`.
@@ -49,4 +65,5 @@ cargo sol p0001 -- --exact equal_values_need_two_indices --nocapture
 - Save the file, check the selected profile and stop the old session before starting again. Keep the target Rust file in focus when pressing F5.
 - Set breakpoints on executable statements. An untouched exercise stops at `todo!()`. The worked examples `p1480` and `p2235` already contain implementations.
 - For a Cargo build error, use **Problems** and the integrated terminal. For a debugger startup error, check **Output → LLDB**. The [CodeLLDB manual](https://github.com/vadimcn/codelldb/blob/master/MANUAL.md#cargo-support) describes how Cargo targets are resolved.
+- On macOS, if the editor debugger fails while loading symbols, try [terminal LLDB](#terminal-lldb). macOS may request developer tools access when you enter `run`. Ordinary Cargo tests can run without debugger access.
 - Book fragments, compile-only blocks and examples needing extra dependencies use the [book workflow](../learn/README.md#running-and-keeping-examples). The debugger uses `target/book-debug/work/` as its working directory. Relative files can persist between sessions.

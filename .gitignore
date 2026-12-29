@@ -1,4 +1,5 @@
 /target/
 /learn/book/
+/.progress.json
 .DS_Store
 __pycache__/

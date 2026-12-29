@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 import shutil
+from threading import Barrier
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -64,6 +66,22 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("| Premium | 1 |", index)
         self.assertIn("/custom-slug/", index)
 
+    def test_concurrent_additions_keep_both_indexes(self):
+        start = Barrier(4, timeout=10)
+
+        def add(key):
+            start.wait()
+            return create(key, f"Exercise {key}", "Easy", root=self.root)
+
+        keys = ["p0704", "p0705", "p0706", "p0707"]
+        with ThreadPoolExecutor(max_workers=len(keys)) as pool:
+            added = list(pool.map(add, keys))
+        items = catalog.exercises(self.root)
+        self.assertEqual(set(items), {"p2235", *keys})
+        self.assertEqual([items[k] for k in keys], added)
+        self.assertEqual(self.index.read_text(), catalog.render(items))
+        self.assertEqual(topics.validate_topics(self.root, items), len(items))
+
     def test_invalid_inputs_leave_no_files(self):
         before = self.index.read_bytes()
         for key, title, slug in [
@@ -104,6 +122,21 @@ class CatalogTests(unittest.TestCase):
         (self.root / "solutions/p2235.rs").unlink()
         with self.assertRaisesRegex(ValueError, "Unpaired.*p2235"):
             catalog.validate(self.root)
+
+    def test_only_real_test_attributes_count(self):
+        item = catalog.read_exercise(self.root, "p2235")
+        case = self.root / "tests/cases/p2235.rs"
+        original = case.read_text()
+        comments = '/*\n#[test]\n*/\nconst EXAMPLE: &str = r#"\n#[ignore]\n"#;\n'
+        case.write_text(comments)
+        with self.assertRaisesRegex(ValueError, "at least one test"):
+            catalog.validate_pair(self.root, item)
+        case.write_text(comments + original)
+        catalog.validate_pair(self.root, item)
+        practice = self.root / "tests/p2235.rs"
+        practice.write_text(practice.read_text().replace("// Local tests only", ""))
+        with self.assertRaisesRegex(ValueError, r"tests/p2235\.rs: Expected exactly one"):
+            catalog.validate_pair(self.root, item)
 
     def test_reference_switch_tests_and_reference_stubs(self):
         for folder, old, new, error in [

@@ -1,0 +1,7 @@
+# Only loaded by cargo debug. Prefer the selected Apple
+# developer tools on macOS, regardless of the shell's Homebrew LLVM path.
+[target.'cfg(target_os = "macos")']
+runner = ["xcrun", "lldb", "--"]
+
+[target.'cfg(not(target_os = "macos"))']
+runner = ["rust-lldb", "--"]

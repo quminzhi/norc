@@ -4,6 +4,9 @@ Run `cargo ci` at the repository root before sharing your work. The runner stops
 
 | Command | Scope |
 | --- | --- |
+| `cargo doctor` | Tool versions and a temporary Rust 2024 compile, link and run check |
+| `cargo smoke` | Tests the labs, Cargo examples and two worked exercises without compiling pending attempts |
+| `cargo verify` | All reference solutions in one test executable |
 | `cargo ci` | All shared checks followed by a read-only test of your locally completed exercises |
 | `cargo ci --shared` | Checks used by [GitHub Actions](../.github/workflows/rust.yml). No personal progress or book download required |
 | `cargo ci --staged` | Only formatting for staged Rust files |
@@ -13,25 +16,26 @@ The [shared runner](../tools/ci.py) checks the catalog and topic links, Rust for
 
 ## Toolchain
 
-The minimum Rust version is 1.95.0. The [toolchain file](../rust-toolchain.toml) selects stable with rustfmt, Clippy and Rust sources for editor navigation. The workflow tests both 1.95.0 and stable. The optional command below reproduces the baseline check when that toolchain and its components are installed.
+The [project toolchain](../rust-toolchain.toml) selects Rust 1.95.0, rustfmt, Clippy and the standard library sources for editor navigation. With rustup on your PATH, run the commands below from the project root. The first run may download missing components. CI also checks stable Rust.
 
 ```sh
-cargo +1.95.0 ci --shared
+rustup show active-toolchain
+cargo smoke
+cargo ci --shared
 ```
 
 The Python scripts need Python 3.9 or newer as `python3` and use the standard library. Git is needed for the staged-file check and its test fixture.
 
-## Optional Git hooks
+Run `python3 tools/doctor.py` if Cargo cannot build the command launcher. The diagnostic reads the minimum version from Cargo metadata and tests the compiler with a temporary program. Book imports and LLDB are optional. Finding LLDB does not establish permission to launch debug sessions.
 
-Inspect [.githooks](../.githooks/) first. The hooks stay inactive until you enable them. Check for an existing hook path so you can restore it later.
+## Build cache
 
-```sh
-git config --show-origin --get core.hooksPath
-git config --local core.hooksPath .githooks
-```
+Each practice file is a separate Cargo test target. The development profile disables incremental compilation to avoid hundreds of small caches during checks. Cargo still reuses unchanged artifacts. The `cargo verify` alias enables incremental compilation for the combined reference suite so repeated edits to a solution rebuild quickly. Both paths retain debug symbols.
 
-The [pre-commit hook](../.githooks/pre-commit) checks an isolated copy of the index. It leaves partial staging and your working files untouched. Run rustfmt on a reported file and stage the desired changes again.
+For a single exercise, use `cargo lc p0001` or `cargo sol p0001`. A plain `cargo test` builds all practice targets, including those with ignored tests. Use `cargo smoke` for a quick environment check.
 
-The [pre-push hook](../.githooks/pre-push) runs the fast catalog and reference checks on the current checkout. Push from a clean checkout of the intended branch to test the same sources that will be pushed. GitHub Actions runs the complete shared checks on the pushed revision.
+When comparing several references, `cargo verify -- p0001:: p0009::` filters the same test binary by module name. For one exact case use `cargo verify -- --exact p0001::equal_values_need_two_indices`. Check the test count because unmatched filters can succeed with zero tests. The combined binary requires all references to compile.
 
-If the repository previously had no local hook path, disable the hooks with `git config --local --unset core.hooksPath`. Otherwise restore the earlier local value.
+## Before a commit or push
+
+Run `cargo ci --staged` to check formatting on an isolated copy of the Git index. Partial staging and working files stay untouched. Run `cargo ci --pre-push` to check the catalog and references in the current checkout. Both commands work without Git hooks.

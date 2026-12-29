@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from catalog import INTERFACES
+from catalog import INTERFACES, read_exercise, validate_pair
 import export
 
 
@@ -76,11 +76,52 @@ fn helper<'a>(s: &'a str) -> &'a str {
             self.assertEqual(out, solution)
             self.assertIn(interface, err)
 
+    def test_only_read_the_selected_exercise_and_validate_its_header(self):
+        (self.root / "tests/p9999.rs").write_text("// unfinished header")
+        body = "fn sample() {}\n"
+        self.assertEqual(self.run_export(body), (body, ""))
+        self.assertEqual(read_exercise(self.root, "p0001").title, "Two Sum")
+        self.path.write_text(self.path.read_text().replace("// 1.", "// 2."))
+        with self.assertRaisesRegex(ValueError, "problem number"):
+            export.main(["p0001"], self.root)
+
+    @patch("export.subprocess.run")
+    def test_invalid_case_boundary_never_copies_truncated_code(self, copy):
+        source = PROMPT.format(note="//") + "fn solve() {}\n"
+        for tail in (
+            LOCAL.replace("p0001", "p0002"),
+            LOCAL + "fn helper() {}\n",
+            "// Local tests only\n",
+            LOCAL.replace("include!", "fn helper() {}\ninclude!"),
+        ):
+            with self.subTest(tail=tail), self.assertRaisesRegex(ValueError, "case include"):
+                self.path.write_text(source + tail)
+                export.main(["p0001", "--copy"], self.root)
+        copy.assert_not_called()
+
+    def test_catalog_ignores_literal_markers_and_detects_unfinished_macros(self):
+        self.run_export('fn sample() { let s = r#"\n// Local tests only\n"#; }\n')
+        item = read_exercise(self.root, "p0001")
+        reference = self.root / "solutions/p0001.rs"
+        cases = self.root / "tests/cases/p0001.rs"
+        reference.parent.mkdir()
+        cases.parent.mkdir()
+        reference.write_text('// 1. Two Sum\n// Idea: Test. Time: O(1). Space: O(1).\n\n'
+                             'fn solve() { let s = "todo!()"; /* unimplemented!() */ }\n')
+        cases.write_text('#[test]\nfn sample() { solve(); } // todo!()\n')
+        validate_pair(self.root, item)
+        for path in (reference, cases):
+            original = path.read_text()
+            path.write_text(original + "fn helper() { todo /* later */ !() }\n")
+            with self.assertRaisesRegex(ValueError, "unfinished"):
+                validate_pair(self.root, item)
+            path.write_text(original)
+
     @patch("export.subprocess.run")
     def test_copy_only_after_validation(self, copy):
         with self.assertRaises(ValueError):
             self.run_export("fn sample() { todo!() }", "--copy")
-        for key in ("p9999", "../p0001"):
+        for key in ("p9999", "../p0001", "p0000", "p０００１"):
             with self.assertRaisesRegex(ValueError, "Unknown"):
                 export.main([key, "--copy"], self.root)
         copy.assert_not_called()

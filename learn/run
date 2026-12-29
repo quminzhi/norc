@@ -10,20 +10,42 @@ from tempfile import TemporaryDirectory
 
 
 parser = argparse.ArgumentParser(description="Run learn/run CHAPTER EXAMPLE at the project root.")
-parser.add_argument("--check", action="store_true", help="Check compilation only")
-parser.add_argument("chapter", type=int)
-parser.add_argument("example", type=int)
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--check", action="store_true", help="Check compilation only")
+mode.add_argument("--debug-build", type=Path, metavar="FILE", help="Build a book example for VS Code")
+parser.add_argument("chapter", type=int, nargs="?")
+parser.add_argument("example", type=int, nargs="?")
 parser.add_argument("args", nargs=argparse.REMAINDER, help="Arguments passed to the example")
 args = parser.parse_args()
 
-book = Path(__file__).resolve().parent / "book"
+root = Path(__file__).resolve().parents[1]
+book = root / "learn" / "book"
+if args.debug_build:
+    # VS Code can offer to continue after a failed pre-launch task. Invalidate
+    # the previous target even if this file fails validation before rustc runs.
+    output = root / "target" / "book-debug"
+    debug_binary = output / ("example.exe" if sys.platform == "win32" else "example")
+    debug_binary.unlink(missing_ok=True)
 if not book.is_dir():
     sys.exit("No local examples found. Run python3 learn/import_book.py first.")
-matches = list(book.glob(f"{args.chapter:02}_*/ex{args.example:02}_*"))
-if len(matches) != 1:
-    sys.exit("No unique example found. Check the chapter and example numbers in learn/README.md.")
-source = matches[0]
-print(source.relative_to(book.parent.parent), flush=True)
+if args.debug_build:
+    if args.chapter is not None:
+        parser.error("--debug-build takes a file instead of chapter and example numbers")
+    source = args.debug_build.resolve()
+    chapter = re.match(r"(\d+)_", source.parent.name)
+    example = re.fullmatch(r"ex(\d+)_.*\.rs", source.name)
+    if source.parent.parent != book or not source.is_file() or not chapter or not example:
+        parser.error("Select an imported Rust example in learn/book/")
+    key = int(chapter[1]), int(example[1])
+else:
+    if args.chapter is None or args.example is None:
+        parser.error("provide both CHAPTER and EXAMPLE")
+    key = args.chapter, args.example
+    matches = list(book.glob(f"{args.chapter:02}_*/ex{args.example:02}_*"))
+    if len(matches) != 1:
+        sys.exit("No unique example found. Check the chapter and example numbers in learn/README.md.")
+    source = matches[0]
+print(source.relative_to(root), flush=True)
 if source.suffix != ".rs":
     sys.exit("Open this file directly to read the comparison code, commands, configuration or output.")
 
@@ -36,17 +58,26 @@ elif not re.search(r"^\s*(pub\s+)?fn main\s*\(", code, re.M):
         sys.exit("This fragment lacks an entry point. Use --check or supply the missing context.")
     cmd.append("--crate-type=lib")
 
-check_only = args.check or (args.chapter, args.example) in {(15, 7), (15, 8)}
+check_only = args.check or key in {(15, 7), (15, 8)}
 if re.search(r"\bunsafe\b", re.sub(r"//.*", "", code)):
     check_only = True
+if args.debug_build:
+    if check_only:
+        sys.exit(f"This example is compile-only. Use learn/run --check {key[0]} {key[1]}.")
+    (output / "work").mkdir(parents=True, exist_ok=True)
+    result = subprocess.run([*cmd, "-g", "-o", debug_binary], cwd=root)
+    if result.returncode:
+        debug_binary.unlink(missing_ok=True)
+    sys.exit(result.returncode)
 if check_only:
     print("Checking compilation only. The program will not run.", flush=True)
     cmd.append("--emit=metadata")
 
-# Use a fresh working directory for examples that write or remove relative paths.
+# Compile at the project root so rustup selects this project's toolchain.
+# Run the program in a fresh directory for examples that use relative paths.
 with TemporaryDirectory(prefix="rust-study-") as workdir:
     binary = Path(workdir) / "demo"
-    result = subprocess.run([*cmd, "-o", binary], cwd=workdir)
+    result = subprocess.run([*cmd, "-o", binary], cwd=root)
     if result.returncode == 0 and not check_only:
         result = subprocess.run([binary, *args.args], cwd=workdir)
     sys.exit(result.returncode)

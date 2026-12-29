@@ -15,6 +15,7 @@ import progress
 
 
 PASS = "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n"
+FAIL = "test result: FAILED. 0 passed; 1 failed; 0 ignored\n"
 
 
 class StudyTests(unittest.TestCase):
@@ -103,8 +104,7 @@ class StudyTests(unittest.TestCase):
         self.cli("done", "p0001", "--accepted")
         self.cli("done", "p0002")
         reports = ("  Running tests/p0002.rs (target/debug/deps/x)\n" + PASS +
-                   "  Running tests/p0001.rs (target/debug/deps/y)\n"
-                   "test result: FAILED. 0 passed; 1 failed; 0 ignored\n")
+                   "  Running tests/p0001.rs (target/debug/deps/y)\n" + FAIL)
         self.cargo.return_value = subprocess.CompletedProcess([], 101, reports)
         before = self.state.read_bytes()
         with self.assertRaises(ValueError):
@@ -120,6 +120,65 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(self.cargo.call_args.args[0], ["cargo", "lc", "p0001"])
         self.assertNotIn("p0001", self.cli("review", "--failed", "--list", day=4))
         self.assertIn("p0001", self.cli("review", "--due", "--list", day=6))
+
+    def test_incomplete_run_keeps_review_schedule(self):
+        self.cli("done", "p0001", "--accepted")
+        self.cli("review", day=3)
+        original = self.state.read_bytes()
+        running = "  Running tests/p0001.rs (target/debug/deps/x)\n"
+        for code, output in (
+            (101, "error: linking failed"),
+            (101, running + "could not execute process"),
+            (0, PASS.replace("1 passed", "0 passed")),
+            (0, running + PASS + PASS),
+            (101, running + PASS),
+        ):
+            with self.subTest(output=output):
+                self.cargo.return_value = subprocess.CompletedProcess([], code, output)
+                for args in (("review",), ("done", "p0001")):
+                    with self.assertRaisesRegex(ValueError, "p0001"):
+                        self.cli(*args, day=7)
+                    self.assertEqual(self.state.read_bytes(), original)
+        self.cargo.return_value = subprocess.CompletedProcess([], 101, FAIL)
+        with self.assertRaises(ValueError):
+            self.cli("review", day=7)
+        self.assertIn("p0001", self.cli("review", "--failed", "--list", day=7))
+
+    def test_incomplete_batch_keeps_only_identified_results(self):
+        for key in ("p0001", "p0002", "p0009"):
+            self.cli("done", key)
+        before = json.loads(self.state.read_text())
+        output = ("  \x1b[32mRunning\x1b[0m tests/p0002.rs (target/debug/deps/x)\n" +
+                  PASS.replace("ok", "\x1b[32mok\x1b[0m") +
+                  "  Running tests/p0001.rs (target/debug/deps/y)\nfailed to launch\n")
+        self.cargo.return_value = subprocess.CompletedProcess([], 101, output)
+        with self.assertRaisesRegex(ValueError, "p0001, p0009"):
+            self.cli("review", day=3)
+        after = json.loads(self.state.read_text())
+        self.assertEqual(after["p0002"]["stage"], 1)
+        for key in ("p0001", "p0009"):
+            self.assertEqual(after[key], before[key])
+
+    def test_edits_during_tests_invalidate_only_affected_results(self):
+        self.cli("done", "p0001")
+        self.cli("done", "p0002")
+        before = json.loads(self.state.read_text())
+
+        def while_testing(*args, **kwargs):
+            with (self.root / "tests/p0001.rs").open("a") as source:
+                source.write("// changed during review\n")
+            return subprocess.CompletedProcess([], 0, PASS * 2)
+
+        self.cargo.side_effect = while_testing
+        with self.assertRaisesRegex(ValueError, "p0001"):
+            self.cli("review", "--check", day=3)
+        self.assertEqual(json.loads(self.state.read_text()), before)
+        with self.assertRaisesRegex(ValueError, "p0001"):
+            self.cli("review", day=3)
+        after = json.loads(self.state.read_text())
+        self.assertEqual(after["p0001"], before["p0001"])
+        self.assertEqual(after["p0002"]["stage"], 1)
+        self.assertIn("p0001", self.cli("review", "--list", "--changed"))
 
     def test_legacy_record_and_missing_problem_survive_branch_change(self):
         self.state.write_text('{"p0002":{"status":"accepted","attempts":2,"review":true}}')
@@ -186,6 +245,49 @@ class StudyTests(unittest.TestCase):
         self.assertRegex(self.cli("review", "--list"), r"accepted.*attempts=3.*\[review\]")
         self.cli("progress", "--clear-review", "p0001")
         self.assertIn("attempts=3", self.cli("review", "--list"))
+
+    def test_unrelated_drafts_do_not_block_progress_or_filtered_reviews(self):
+        self.cli("done", "p0009")
+        (self.root / "tests/p0009.rs").write_text("// unfinished header\n")
+        self.cli("progress", "--learning", "p0001")
+        self.cli("done", "p0001")
+        self.cli("progress", "--review", "p0001")
+        self.assertIn("p0001", self.cli("review", "--list", "--flagged"))
+        self.cli("review", "--flagged", "--check")
+        self.assertEqual(self.cargo.call_args.args[0], ["cargo", "lc", "p0001"])
+        self.cli("progress", "--clear-review", "p0001")
+        with self.assertRaisesRegex(ValueError, "p0009"):
+            self.cli("done", "p0009")
+
+    def test_changed_review_list_reads_each_fingerprint_once(self):
+        self.cli("done", "p0001")
+        self.cli("done", "p0002")
+        with (self.root / "tests/p0001.rs").open("a") as source:
+            source.write("// changed\n")
+        with patch("progress.fingerprint", wraps=progress.fingerprint) as fingerprint:
+            output = self.cli("review", "--changed", "--list")
+        self.assertRegex(output, "p0001.*local=changed")
+        self.assertNotIn("p0002", output)
+        self.assertEqual(fingerprint.call_count, 2)
+
+    def test_repeated_learning_preserves_history(self):
+        prior = '{"p0001":{"status":"learning","review":false,"attempts":5}}'
+        self.state.write_text(prior)
+        self.assertIn("attempts=5", self.cli("progress", "--learning", "p0001"))
+        self.assertEqual(self.state.read_text(), prior)
+
+    def test_duplicate_record_or_field_cannot_overwrite_progress(self):
+        for duplicate in (
+            '{"p0001":{"status":"accepted","review":true},"p0001":{"status":"solved","review":false}}',
+            '{"p0001":{"status":"accepted","status":"solved","review":false}}',
+        ):
+            self.state.write_text(duplicate)
+            with self.assertRaisesRegex(ValueError, "Duplicate key"):
+                self.cli("done", "p0001")
+            with self.assertRaisesRegex(ValueError, "Duplicate key"):
+                self.cli("progress", "--learning", "p0002")
+            self.assertEqual(self.state.read_text(), duplicate)
+        self.cargo.assert_not_called()
 
     def test_review_selects_only_completed_practice_targets(self):
         self.cli("progress", "--learning", "p0002")
