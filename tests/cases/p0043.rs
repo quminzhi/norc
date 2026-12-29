@@ -43,3 +43,28 @@ fn full_length_operands() {
     let expected = format!("{a}{}", "0".repeat(199));
     assert_eq!(Solution::multiply(a, b), expected);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0043")]
+fn squares_just_below_a_power_of_ten() {
+    // (10^n - 1)^2 has n-1 nines, one eight, n-1 zeroes and one one.
+    for digits in [1, 3, 11, 101, 200] {
+        let nines = "9".repeat(digits);
+        let expected = format!("{}8{}1", "9".repeat(digits - 1), "0".repeat(digits - 1));
+        assert_eq!(Solution::multiply(nines.clone(), nines), expected);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0043")]
+fn zeroes_between_and_after_significant_digits() {
+    for a in [1_u64, 9, 10, 101, 1_000_000_000, 1_000_000_001] {
+        for b in [0_u64, 4, 10, 1_001, 90_090, 999_999_999] {
+            assert_eq!(
+                Solution::multiply(a.to_string(), b.to_string()),
+                (a * b).to_string(),
+                "{a} * {b}"
+            );
+        }
+    }
+}

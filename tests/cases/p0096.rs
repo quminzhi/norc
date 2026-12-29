@@ -21,3 +21,25 @@ fn larger_trees() {
 fn largest_supported_input() {
     assert_eq!(Solution::num_trees(19), 1_767_263_190);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0096")]
+fn distinct_root_choices_for_medium_trees() {
+    for (n, expected) in [(6, 132), (7, 429), (8, 1430), (9, 4862), (11, 58_786)] {
+        assert_eq!(Solution::num_trees(n), expected, "n={n}");
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0096")]
+fn large_trees_agree_with_the_catalan_closed_form() {
+    // Multiplying before dividing in i32 would overflow for these inputs.
+    for n in 12_i64..=18 {
+        let middle = (1..=n).fold(1_i64, |c, i| c * (n + i) / i);
+        assert_eq!(
+            i64::from(Solution::num_trees(n as i32)),
+            middle / (n + 1),
+            "n={n}"
+        );
+    }
+}

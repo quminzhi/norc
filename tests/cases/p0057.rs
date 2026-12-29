@@ -56,3 +56,41 @@ fn containment_and_touching() {
         vec![vec![0, 7]]
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0057")]
+fn all_insertions_into_a_separated_chain() {
+    let intervals = vec![vec![1, 3], vec![5, 5], vec![7, 9]];
+    for start in 0..=10 {
+        for end in start..=10 {
+            let output = Solution::insert(intervals.clone(), vec![start, end]);
+            assert!(output
+                .iter()
+                .all(|v| v.len() == 2 && 0 <= v[0] && v[0] <= v[1] && v[1] <= 10));
+            assert!(output.windows(2).all(|pair| pair[0][1] < pair[1][0]));
+            for point in 0..=20 {
+                let original = (2 * start..=2 * end).contains(&point)
+                    || intervals
+                        .iter()
+                        .any(|v| (2 * v[0]..=2 * v[1]).contains(&point));
+                let inserted = output
+                    .iter()
+                    .any(|v| (2 * v[0]..=2 * v[1]).contains(&point));
+                assert_eq!(original, inserted, "[{start},{end}] at {point}/2");
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0057")]
+fn endpoints_and_adjacent_point_intervals() {
+    for new_interval in [vec![0, 0], vec![100_000, 100_000], vec![2, 6], vec![4, 4]] {
+        let values = vec![vec![0, 0], vec![2, 6], vec![100_000, 100_000]];
+        assert_eq!(Solution::insert(values.clone(), new_interval), values);
+    }
+    assert_eq!(
+        Solution::insert(vec![vec![0, 0], vec![2, 2]], vec![1, 1]),
+        vec![vec![0, 0], vec![1, 1], vec![2, 2]]
+    );
+}

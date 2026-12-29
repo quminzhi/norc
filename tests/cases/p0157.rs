@@ -28,6 +28,7 @@ fn read4_fixture_stops_at_eof() {
     assert_eq!(reader.read4(&mut buf), 0);
 }
 
+#[track_caller]
 fn check(file: &str, n: usize) {
     let mut buffer = vec!['?'; n];
     let actual = Solution::read(&mut Reader::new(file), &mut buffer, n);
@@ -59,4 +60,27 @@ fn at_or_near_block_boundaries() {
         check("0123456789ab", n);
     }
     check("a", 1);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0157")]
+fn all_file_and_request_remainders() {
+    let file = "ab0Cd1Ef2Gh3Ij4Kl5Mn6Op7";
+    for length in 1..=file.len() {
+        for n in 1..=length + 5 {
+            check(&file[..length], n);
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0157")]
+fn request_length_is_independent_of_buffer_capacity() {
+    for n in [1, 3, 4, 5, 7, 9, 13, 16] {
+        let text = "a01Xb23Yc45Z";
+        let mut buffer = ['?'; 20];
+        let actual = Solution::read(&mut Reader::new(text), &mut buffer, n);
+        assert_eq!(actual, n.min(text.len()));
+        assert_eq!(buffer[..actual].iter().collect::<String>(), &text[..actual]);
+    }
 }

@@ -41,3 +41,37 @@ fn even_odd_and_duplicate_nodes() {
         list(&[4, 4, 4, 2])
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0024")]
+fn repeated_values_have_distinct_positions() {
+    for len in [3, 6, 7, 99, 100] {
+        let nodes = list(&vec![4; len]);
+        let mut expected = addresses(&nodes);
+        for pair in expected.chunks_exact_mut(2) {
+            pair.swap(0, 1);
+        }
+        let result = Solution::swap_pairs(nodes);
+        assert_eq!(addresses(&result), expected);
+        assert_eq!(result, list(&vec![4; len]));
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0024")]
+fn two_swaps_restore_long_lists_including_identity() {
+    for len in [9, 20, 51, 100] {
+        let values: Vec<_> = (0..len).collect();
+        let nodes = list(&values);
+        let before = addresses(&nodes);
+        let once = Solution::swap_pairs(nodes);
+        let mut expected = values.clone();
+        for pair in expected.chunks_exact_mut(2) {
+            pair.swap(0, 1);
+        }
+        assert_eq!(once, list(&expected));
+        let restored = Solution::swap_pairs(once);
+        assert_eq!(restored, list(&values));
+        assert_eq!(addresses(&restored), before);
+    }
+}

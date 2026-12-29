@@ -1,8 +1,10 @@
 # Algorithm index
 
-[Easy (84)](#easy) · [Medium (232)](#medium) · [Worked examples](#worked-examples) · [How to run](../README.md#try-one-problem)
+<!-- Generated from tests/pNNNN.rs by python3 tools/catalog.py --write -->
 
-This selection uses the first 400 frontend problem numbers in the [LeetCode algorithms catalog](https://leetcode.cn/problemset/). Hard, SQL and Shell problems are excluded. Open a title for its English prompt and tests. The answer link opens the independent Rust reference.
+[Easy (84)](#easy) · [Medium (232)](#medium) · [Worked examples](#worked-examples) · [Topics](../docs/TOPICS.md) · [How to run](../README.md#try-one-problem)
+
+The initial set covers Easy and Medium algorithms among the first 400 problem numbers in the [LeetCode algorithms catalog](https://leetcode.cn/problemset/). Hard, SQL and Shell problems are excluded. Counts include added exercises and exclude the worked examples. Open a title for the prompt and your implementation. Shared tests live in [cases/](cases/). The answer link opens the independent Rust reference.
 
 | Interface | Count | Notes |
 | --- | ---: | --- |

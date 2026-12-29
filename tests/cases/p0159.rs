@@ -54,3 +54,44 @@ fn case_and_repeated_boundaries() {
         5
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0159")]
+fn short_mixed_case_strings_match_direct_search() {
+    for code in 0..3_usize.pow(6) {
+        let s: String = (0..6)
+            .map(|i| ['a', 'A', 'b'][code / 3_usize.pow(i) % 3])
+            .collect();
+        // With three possible letters a valid window must exclude at least one.
+        let mut best = 0;
+        for excluded in ['a', 'A', 'b'] {
+            for run in s.split(excluded) {
+                best = best.max(run.len());
+            }
+        }
+        assert_eq!(
+            Solution::length_of_longest_substring_two_distinct(s.clone()),
+            best as i32,
+            "{s}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0159")]
+fn long_runs_cross_the_boundary() {
+    let s = format!(
+        "{}{}{}",
+        "x".repeat(20_000),
+        "Y".repeat(50_000),
+        "z".repeat(30_000)
+    );
+    assert_eq!(
+        Solution::length_of_longest_substring_two_distinct(s),
+        80_000
+    );
+    assert_eq!(
+        Solution::length_of_longest_substring_two_distinct("Xx".repeat(50_000)),
+        100_000
+    );
+}

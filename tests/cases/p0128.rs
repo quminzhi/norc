@@ -29,3 +29,32 @@ fn short_and_widely_spaced_inputs() {
         1
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0128")]
+fn longest_run_changes_when_a_gap_is_bridged_late() {
+    for missing in -4..=4 {
+        let mut nums: Vec<_> = (-5..=5).filter(|&x| x != missing).collect();
+        nums.reverse();
+        assert_eq!(
+            Solution::longest_consecutive(nums.clone()),
+            5 + i32::abs(missing)
+        );
+        nums.extend([missing, missing]);
+        assert_eq!(Solution::longest_consecutive(nums), 11);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0128")]
+fn separated_extreme_runs_and_many_duplicate_starts() {
+    let low = -1_000_000_000;
+    let high = 1_000_000_000;
+    assert_eq!(
+        Solution::longest_consecutive(vec![high, low, low + 2, high - 1, low + 1]),
+        3
+    );
+    let mut repeated = vec![-50_000; 50_000];
+    repeated.extend((-49_999..=0).rev());
+    assert_eq!(Solution::longest_consecutive(repeated), 50_001);
+}

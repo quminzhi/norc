@@ -25,3 +25,27 @@ fn near_the_integer_limit() {
     assert_eq!(Solution::my_sqrt(2147395600), 46340);
     assert_eq!(Solution::my_sqrt(i32::MAX), 46340);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0069")]
+fn rounding_changes_on_the_square_itself() {
+    for root in [7, 10, 31, 99, 1024, 4095, 32_768, 46_339] {
+        let square = root * root;
+        assert_eq!(Solution::my_sqrt(square - 1), root - 1);
+        assert_eq!(Solution::my_sqrt(square), root);
+        assert_eq!(Solution::my_sqrt(square + 1), root);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0069")]
+fn floor_inequalities_hold_across_the_input_range() {
+    for x in (100..i32::MAX).step_by(7_654_321) {
+        let root = i64::from(Solution::my_sqrt(x));
+        let x = i64::from(x);
+        assert!(
+            root >= 0 && root * root <= x && (root + 1) * (root + 1) > x,
+            "x={x}, root={root}"
+        );
+    }
+}

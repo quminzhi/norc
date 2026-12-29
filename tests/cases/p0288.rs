@@ -31,3 +31,38 @@ fn short_words_and_duplicate_entries() {
     assert!(!d.is_unique("dig".into()));
     assert!(d.is_unique("dg".into()));
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0288")]
+fn collisions_stay_ambiguous_after_reinserting_a_word() {
+    for words in [
+        ["cat", "cut", "cat"],
+        ["cut", "cut", "cat"],
+        ["cat", "cat", "cut"],
+    ] {
+        let d = ValidWordAbbr::new(words.into_iter().map(String::from).collect());
+        for query in ["cat", "cot", "cut"] {
+            assert!(!d.is_unique(query.into()), "{query}");
+        }
+        assert!(d.is_unique("cart".into()));
+        assert!(d.is_unique("cap".into()));
+        assert!(d.is_unique("bat".into()));
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0288")]
+fn abbreviation_length_can_have_multiple_digits() {
+    let d = ValidWordAbbr::new(vec!["abcdefghijkl".into(), "al".into(), "a".into()]);
+    assert!(!d.is_unique("azzzzzzzzzzl".into()));
+    for word in [
+        "a",
+        "al",
+        "all",
+        "abcdefghijkl",
+        "abcdeghijkl",
+        "abcdefghijklm",
+    ] {
+        assert!(d.is_unique(word.into()), "{word}");
+    }
+}

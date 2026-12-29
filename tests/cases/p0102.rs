@@ -37,3 +37,30 @@ fn empty_and_singleton() {
     assert_eq!(Solution::level_order(None), Vec::<Vec<i32>>::new());
     assert_eq!(Solution::level_order(tree![4]), vec![vec![4]]);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0102")]
+fn full_levels_follow_their_binary_heap_ranges() {
+    for height in 3..=9 {
+        let input: Vec<_> = (1..1 << height).map(Some).collect();
+        let mut expected = Vec::new();
+        for depth in 0..height {
+            let row: Vec<_> = (1 << depth..1 << (depth + 1)).collect();
+
+            expected.push(row);
+        }
+        assert_eq!(
+            Solution::level_order(tree_support::tree(&input)),
+            expected,
+            "height={height}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0102")]
+fn single_child_before_a_fork_with_gaps() {
+    let root = tree![7, null, 6, 4, 5, null, 9, 8, 2, -2, null, null, 1, null, -1];
+    let expected = vec![vec![7], vec![6], vec![4, 5], vec![9, 8, 2], vec![-2, 1, -1]];
+    assert_eq!(Solution::level_order(root), expected);
+}

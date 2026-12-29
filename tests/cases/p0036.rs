@@ -59,3 +59,37 @@ fn diagonal_repetition_across_boxes_is_allowed() {
     board[3][3] = '1';
     assert!(Solution::is_valid_sudoku(board));
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0036")]
+fn all_pairs_of_equal_digits_match_the_geometry() {
+    for a in 0..81 {
+        for b in a + 1..81 {
+            let (r1, c1) = (a / 9, a % 9);
+            let (r2, c2) = (b / 9, b % 9);
+            let mut board = vec![vec!['.'; 9]; 9];
+            board[r1][c1] = '5';
+            board[r2][c2] = '5';
+            let same_box = r1 / 3 == r2 / 3 && c1 / 3 == c2 / 3;
+            assert_eq!(
+                Solution::is_valid_sudoku(board),
+                r1 != r2 && c1 != c2 && !same_box,
+                "positions {a} and {b}"
+            );
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0036")]
+fn unsolvable_without_duplicate_digits_is_still_valid() {
+    // Row zero's missing digit is already present in the last column.
+    for digit in '1'..='9' {
+        let mut board = vec![vec!['.'; 9]; 9];
+        for (c, d) in ('1'..='9').filter(|&d| d != digit).enumerate() {
+            board[0][c] = d;
+        }
+        board[8][8] = digit;
+        assert!(Solution::is_valid_sudoku(board));
+    }
+}

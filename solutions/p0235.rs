@@ -1,7 +1,7 @@
 // 235. Lowest Common Ancestor of a Binary Search Tree
-// Idea: Descend while both target keys are strictly on the same side. The first key between
-// the two bounds is the answer.
-// Time: O(h) for tree height h. Space: O(1).
+// Idea: Descend until a key lies between the targets. Keep that node alive and release
+// any exclusively owned branches iteratively.
+// Time: O(h) search, O(n) including worst-case cleanup. Space: O(1) search, O(h) cleanup.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -12,19 +12,31 @@ impl Solution {
         p: Option<Rc<RefCell<TreeNode>>>,
         q: Option<Rc<RefCell<TreeNode>>>,
     ) -> Option<Rc<RefCell<TreeNode>>> {
-        let x = p.unwrap().borrow().val;
-        let y = q.unwrap().borrow().val;
-        let mut cursor = root;
-        while let Some(node) = cursor {
-            let val = node.borrow().val;
-            if val > x.max(y) {
-                cursor = node.borrow().left.clone();
-            } else if val < x.min(y) {
-                cursor = node.borrow().right.clone();
-            } else {
-                return Some(node);
+        let x = p?.borrow().val;
+        let y = q?.borrow().val;
+        let mut answer = root.clone();
+        while let Some(node) = &answer {
+            let child = {
+                let node = node.borrow();
+                if node.val > x.max(y) {
+                    node.left.clone()
+                } else if node.val < x.min(y) {
+                    node.right.clone()
+                } else {
+                    break;
+                }
+            };
+            answer = child;
+        }
+
+        // Rc::into_inner stops at the answer and any other shared subtree.
+        let mut stack: Vec<_> = root.into_iter().collect();
+        while let Some(node) = stack.pop() {
+            if let Some(cell) = Rc::into_inner(node) {
+                let node = cell.into_inner();
+                stack.extend(node.left.into_iter().chain(node.right));
             }
         }
-        None
+        answer
     }
 }

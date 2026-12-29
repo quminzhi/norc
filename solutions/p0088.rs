@@ -1,6 +1,7 @@
 // 88. Merge Sorted Array
 // Idea: Write the largest remaining value from the back so unread entries of nums1 stay intact.
 // Time: O(m + n). Space: O(1).
+// Rust focus: The caller retains both vectors. The nonnegative lengths convert to usize for indexing.
 
 impl Solution {
     #[allow(clippy::ptr_arg)]

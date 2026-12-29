@@ -3,6 +3,7 @@
 // to exist.
 // Time: O(L) expected per operation on L letters. Space: O(total inserted letters) for the
 // trie.
+// Rust focus: Lifetime elision ties the reference returned by walk to &self, independent of text.
 
 #[derive(Default)]
 struct Trie {

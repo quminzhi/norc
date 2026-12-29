@@ -2,6 +2,7 @@
 // Idea: Enqueue each new item, then cycle every older item to the back. The queue front
 // always holds the stack top.
 // Time: O(n) push, O(1) other operations. Space: O(n).
+// Rust focus: pop_front returns an owned item, so its borrow ends before push_back.
 
 struct MyStack {
     items: std::collections::VecDeque<i32>,

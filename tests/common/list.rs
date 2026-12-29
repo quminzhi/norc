@@ -29,3 +29,14 @@ pub fn addresses(head: &Option<Box<ListNode>>) -> Vec<*const ListNode> {
     }
     result
 }
+
+// Consuming the links avoids recursive equality, debug formatting and drop.
+#[allow(dead_code)]
+pub fn assert_list(mut head: Option<Box<ListNode>>, expected: &[i32]) {
+    let mut actual = Vec::with_capacity(expected.len());
+    while let Some(node) = head {
+        actual.push(node.val);
+        head = node.next;
+    }
+    assert_eq!(actual, expected);
+}

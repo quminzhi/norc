@@ -40,3 +40,30 @@ fn largest_triangle() {
         }
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0118")]
+fn all_intermediate_row_counts_give_the_correct_shape_and_sums() {
+    for count in 4..=29 {
+        let rows = Solution::generate(count);
+        assert_eq!(rows.len(), count as usize);
+        for (i, row) in rows.iter().enumerate() {
+            assert_eq!(row.len(), i + 1);
+            assert!(row.iter().eq(row.iter().rev()));
+            assert_eq!(row.iter().sum::<i32>(), 1 << i);
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0118")]
+fn last_row_matches_binomial_coefficients() {
+    for n in [5, 8, 9, 11, 14, 20, 27, 28] {
+        let row = Solution::generate(n + 1).pop().unwrap();
+        let mut choose = 1_i64;
+        for k in 0..=n {
+            assert_eq!(i64::from(row[k as usize]), choose, "row={n}, k={k}");
+            choose = choose * i64::from(n - k) / i64::from(k + 1);
+        }
+    }
+}

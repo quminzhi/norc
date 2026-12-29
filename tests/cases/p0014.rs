@@ -50,3 +50,33 @@ fn single_identical_and_empty() {
     );
     assert_eq!(Solution::longest_common_prefix(vec!["".to_owned()]), "");
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0014")]
+fn later_strings_shorten_the_candidate() {
+    for (words, expected) in [
+        (vec!["interview", "interface", "inter", "int"], "int"),
+        (vec!["abc", "abc", "abd", "abc"], "ab"),
+        (vec!["ab", "ab", "ba"], ""),
+        (vec!["", "abc", "abd"], ""),
+        (vec!["north", "north", ""], ""),
+        (vec!["abac", "ab", "abac"], "ab"),
+    ] {
+        assert_eq!(
+            Solution::longest_common_prefix(words.into_iter().map(String::from).collect()),
+            expected
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0014")]
+fn maximum_input_size_and_late_mismatch() {
+    let mut words = vec!["z".repeat(200); 200];
+    assert_eq!(
+        Solution::longest_common_prefix(words.clone()),
+        "z".repeat(200)
+    );
+    words[199].replace_range(199.., "a");
+    assert_eq!(Solution::longest_common_prefix(words), "z".repeat(199));
+}

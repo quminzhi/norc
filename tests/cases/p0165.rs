@@ -31,3 +31,41 @@ fn first_difference_wins() {
         1
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0165")]
+fn reversing_the_arguments_reverses_the_order() {
+    for (a, b, expected) in [
+        ("1.02.0003", "1.2.3.0", 0),
+        ("1.0.10", "1.0.0100", -1),
+        ("2.0000.001", "2.0", 1),
+        ("001.09.000", "1.09.0.1", -1),
+        ("0.2147483647", "0.2147483646", 1),
+        ("2147483647.0", "2147483647", 0),
+    ] {
+        assert_eq!(
+            Solution::compare_version(a.into(), b.into()),
+            expected,
+            "{a} vs {b}"
+        );
+        assert_eq!(
+            Solution::compare_version(b.into(), a.into()),
+            -expected,
+            "{b} vs {a}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0165")]
+fn long_zero_runs_and_a_late_nonzero_revision() {
+    let base = "0.".repeat(49);
+    for (tail, expected) in [("00", 0), ("01", 1), ("99", 1)] {
+        assert_eq!(
+            Solution::compare_version(format!("{base}{tail}"), "0".into()),
+            expected
+        );
+    }
+    let padded = format!("{}7", "0".repeat(99));
+    assert_eq!(Solution::compare_version(padded, "7".into()), 0);
+}

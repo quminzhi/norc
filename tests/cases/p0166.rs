@@ -31,3 +31,37 @@ fn absolute_value_may_exceed_i32() {
         "-0.0000000004656612873077392578125"
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0166")]
+fn recurring_block_may_contain_or_follow_zeros() {
+    for (n, d, expected) in [
+        (1, 11, "0.(09)"),
+        (1, 27, "0.(037)"),
+        (1, 28, "0.03(571428)"),
+        (13, 99, "0.(13)"),
+        (1, 101, "0.(0099)"),
+        (-1, -12, "0.08(3)"),
+        (8, -3, "-2.(6)"),
+        (100, 33, "3.(03)"),
+        (1, 17, "0.(0588235294117647)"),
+    ] {
+        assert_eq!(Solution::fraction_to_decimal(n, d), expected, "{n}/{d}");
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0166")]
+fn cancellation_can_make_the_result_finite() {
+    for (n, d, expected) in [
+        (3, 24, "0.125"),
+        (45, -18, "-2.5"),
+        (-1, 125, "-0.008"),
+        (0, i32::MIN, "0"),
+        (i32::MIN, 2, "-1073741824"),
+        (i32::MAX, -1, "-2147483647"),
+        (i32::MIN, 3, "-715827882.(6)"),
+    ] {
+        assert_eq!(Solution::fraction_to_decimal(n, d), expected, "{n}/{d}");
+    }
+}

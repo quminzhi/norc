@@ -30,3 +30,48 @@ fn ties_and_alternation() {
         3
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0256")]
+fn globally_optimal_first_color_can_be_more_expensive() {
+    for offset in 0..3 {
+        let mut costs = [[1, 4, 8], [1, 17, 20], [2, 1, 16], [1, 3, 7]];
+        for row in &mut costs {
+            row.rotate_left(offset);
+        }
+        assert_eq!(Solution::min_cost(costs.map(Vec::from).to_vec()), 7);
+    }
+    assert_eq!(Solution::min_cost(vec![vec![1, 1, 20]; 100]), 100);
+    assert_eq!(Solution::min_cost(vec![vec![20, 20, 20]; 100]), 2000);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0256")]
+fn compare_against_every_legal_color_sequence() {
+    for seed in 0..27 {
+        let costs: Vec<Vec<_>> = (0..5)
+            .map(|row| {
+                (0..3)
+                    .map(|col| 1 + (seed * (col + 1) + row * row + col * row) % 19)
+                    .collect()
+            })
+            .collect();
+        let mut best = i32::MAX;
+        for mut code in 0..243 {
+            let mut last = None;
+            let mut total = 0;
+            for row in &costs {
+                let color = code % 3;
+                code /= 3;
+                if Some(color) == last {
+                    total = i32::MAX;
+                    break;
+                }
+                total += row[color];
+                last = Some(color);
+            }
+            best = best.min(total);
+        }
+        assert_eq!(Solution::min_cost(costs), best, "seed {seed}");
+    }
+}

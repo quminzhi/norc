@@ -28,3 +28,29 @@ fn nonempty_is_required() {
         1000000000
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0152")]
+fn all_short_products_against_enumeration() {
+    for code in 0..5_i32.pow(5) {
+        let nums: Vec<_> = (0..5).map(|i| code / 5_i32.pow(i) % 5 - 2).collect();
+        let mut best = i32::MIN;
+        for start in 0..nums.len() {
+            let mut product = 1;
+            for value in &nums[start..] {
+                product *= value;
+                best = best.max(product);
+            }
+        }
+        assert_eq!(Solution::max_product(nums.clone()), best, "{nums:?}");
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0152")]
+fn optimal_run_near_the_end() {
+    let mut values = vec![0; 20_000];
+    values[19_995..].copy_from_slice(&[-10, 9, -10, 8, -1]);
+    assert_eq!(Solution::max_product(values), 7200);
+    assert_eq!(Solution::max_product(vec![-1; 19_999]), 1);
+}

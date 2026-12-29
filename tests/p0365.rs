@@ -6,7 +6,6 @@
 // the two jugs together hold exactly target liters after any number of moves? All three
 // quantities are positive integers up to 1,000.
 
-#[cfg(not(feature = "reference"))]
 #[allow(unused_variables)]
 impl Solution {
     pub fn can_measure_water(x: i32, y: i32, target: i32) -> bool {
@@ -15,24 +14,4 @@ impl Solution {
 }
 
 // Local tests only
-#[cfg(feature = "reference")]
-include!("../solutions/p0365.rs");
-
-struct Solution;
-
-#[test]
-#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0365")]
-fn attainable_and_exact_capacity() {
-    assert!(Solution::can_measure_water(3, 5, 4));
-    assert!(Solution::can_measure_water(1, 2, 3));
-    assert!(Solution::can_measure_water(4, 6, 8));
-    assert!(Solution::can_measure_water(6, 6, 6));
-}
-
-#[test]
-#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0365")]
-fn common_factor_or_too_large() {
-    assert!(!Solution::can_measure_water(2, 6, 5));
-    assert!(!Solution::can_measure_water(3, 5, 9));
-    assert!(!Solution::can_measure_water(5, 5, 1));
-}
+include!("cases/p0365.rs");

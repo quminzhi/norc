@@ -2,6 +2,7 @@
 // Idea: Visit each node once and swap its child handles. The explicit work stack contains
 // pending subtrees along one root-to-leaf path.
 // Time: O(n). Space: O(h) for tree height h.
+// Rust focus: Destructuring &mut *node gives disjoint mutable borrows of the child fields.
 
 use std::cell::RefCell;
 use std::rc::Rc;

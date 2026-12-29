@@ -1,9 +1,13 @@
-// Paste the Rust template from LeetCode here and implement it.
+// $number. $title ($difficulty)
+// $url
+//$note
+// TODO: Summarize the problem and its constraints in English.
+
+impl Solution {
+    pub fn solve() -> i32 {
+        todo!()
+    }
+}
 
 // Local tests only
-struct Solution;
-
-#[test]
-fn example() {
-    todo!("Replace this line with an assertion for the problem");
-}
+include!("cases/$id.rs");

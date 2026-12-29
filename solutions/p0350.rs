@@ -2,6 +2,7 @@
 // Idea: Count the copies available in the shorter array. Spend one copy per match while
 // scanning the longer array.
 // Time: O(n + m) expected. Space: O(min(n,m)) excluding output.
+// Rust focus: The entry API yields a mutable reference to a count, even for a newly inserted key.
 
 impl Solution {
     pub fn intersect(nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<i32> {

@@ -1,5 +1,6 @@
 struct Solution;
 
+#[track_caller]
 fn check(n: i32) {
     let code = Solution::gray_code(n);
     let count = 1usize << n;
@@ -41,4 +42,20 @@ fn small_cycles() {
 fn larger_cycles() {
     check(7);
     check(12);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0089")]
+fn complete_cycles_across_the_byte_boundary() {
+    for n in [5, 6, 8, 9, 10, 11] {
+        check(n);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0089")]
+fn high_bits_and_wraparound_at_the_maximum_width() {
+    for n in 13..=16 {
+        check(n);
+    }
 }

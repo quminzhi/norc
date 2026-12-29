@@ -3,6 +3,7 @@
 mod tree_support;
 use tree_support::*;
 
+#[track_caller]
 fn check(root: Tree, expected: &[i32]) {
     let mut iterator = BSTIterator::new(root);
     for &value in expected {
@@ -72,5 +73,46 @@ fn preserves_a_shared_tree() {
         let mut iter = BSTIterator::new(root.clone());
         assert_eq!(iter.next(), 1);
     }
+    assert_eq!(levels(&root), before);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0173")]
+fn right_subtrees_can_have_their_own_left_spines() {
+    check(
+        tree![4, 1, 8, null, 3, 6, 9, 2, null, 5, 7],
+        &[1, 2, 3, 4, 5, 6, 7, 8, 9],
+    );
+    check(
+        tree![0, null, 5, 4, null, 3, null, 2, null, 1],
+        &[0, 1, 2, 3, 4, 5],
+    );
+    check(
+        tree![8, 1, null, null, 7, 2, null, null, 6],
+        &[1, 2, 6, 7, 8],
+    );
+    check(tree![10_000, 0], &[0, 10_000]);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0173")]
+fn iterators_over_a_shared_tree_advance_independently() {
+    let root = tree![5, 2, 8, 0, 3, 7, 10];
+    let before = levels(&root);
+    let mut a = BSTIterator::new(root.clone());
+    {
+        let mut b = BSTIterator::new(root.clone());
+        for n in [0, 2, 3] {
+            assert_eq!(a.next(), n);
+        }
+        for n in [0, 2, 3, 5, 7, 8, 10] {
+            assert_eq!(b.next(), n);
+        }
+        assert!(!b.has_next());
+    }
+    for n in [5, 7, 8, 10] {
+        assert_eq!(a.next(), n);
+    }
+    assert!(!a.has_next());
     assert_eq!(levels(&root), before);
 }

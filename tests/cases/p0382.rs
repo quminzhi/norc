@@ -25,3 +25,31 @@ fn every_distinct_value_is_reachable() {
         assert_eq!(seen, values.into_iter().collect());
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0382")]
+fn independent_samplers_do_not_mix_lists() {
+    let negative = Solution::new(list(&[-7, -1, -3, -5]));
+    let positive = Solution::new(list(&[10, 20, 30, 40, 50]));
+    for _ in 0..100 {
+        assert!([-1, -3, -5, -7].contains(&negative.get_random()));
+        assert!([10, 20, 30, 40, 50].contains(&positive.get_random()));
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0382")]
+fn duplicate_nodes_contribute_individual_weight() {
+    // Seven nodes hold 4, only one holds 9. A wide margin distinguishes
+    // sampling nodes from sampling the two distinct values equally.
+    let sampler = Solution::new(list(&[4, 4, 4, 9, 4, 4, 4, 4]));
+    let mut rare = 0;
+    for _ in 0..2048 {
+        match sampler.get_random() {
+            4 => {}
+            9 => rare += 1,
+            x => panic!("value {x} missing from the list"),
+        }
+    }
+    assert!((1..512).contains(&rare), "rare node selected {rare} times");
+}

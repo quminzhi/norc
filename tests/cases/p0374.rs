@@ -18,6 +18,7 @@ unsafe fn guess(num: i32) -> i32 {
     SECRET.with(|secret| secret.get().cmp(&num) as i32)
 }
 
+#[track_caller]
 fn check(n: i32, secret: i32) {
     LIMIT.with(|v| v.set(n));
     SECRET.with(|v| v.set(secret));
@@ -41,4 +42,24 @@ fn avoid_midpoint_overflow() {
     check(i32::MAX, 1);
     check(i32::MAX, i32::MAX - 1);
     check(i32::MAX, i32::MAX);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0374")]
+fn every_secret_for_small_odd_and_even_ranges() {
+    for n in 3..=64 {
+        for secret in 1..=n {
+            check(n, secret);
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0374")]
+fn just_to_either_side_of_a_large_midpoint() {
+    for n in [1_000_001, 1_073_741_824, i32::MAX - 1, i32::MAX] {
+        for delta in -2..=2 {
+            check(n, n / 2 + delta);
+        }
+    }
 }

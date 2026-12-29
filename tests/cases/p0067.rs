@@ -47,3 +47,34 @@ fn full_length_carry_chain() {
         expected
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0067")]
+fn every_pair_of_five_bit_values() {
+    for a in 0..32 {
+        for b in 0..32 {
+            assert_eq!(
+                Solution::add_binary(format!("{a:b}"), format!("{b:b}")),
+                format!("{:b}", a + b)
+            );
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0067")]
+fn maximum_length_with_carries_and_alternating_bits() {
+    let a = "10".repeat(5000);
+    let b = "1".to_owned() + &"01".repeat(4999);
+    assert_eq!(Solution::add_binary(a.clone(), b), "1".repeat(10_000));
+    assert_eq!(Solution::add_binary(a.clone(), "0".into()), a);
+    let ones = "1".repeat(10_000);
+    assert_eq!(
+        Solution::add_binary(ones.clone(), ones.clone()),
+        format!("{ones}0")
+    );
+    assert_eq!(
+        Solution::add_binary("1".into(), ones),
+        format!("1{}", "0".repeat(10_000))
+    );
+}

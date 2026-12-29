@@ -1,6 +1,7 @@
 // 69. Sqrt(x)
 // Idea: Binary search the largest feasible square root, using division to avoid overflowing a square.
 // Time: O(log(x + 1)). Space: O(1).
+// Rust focus: Tuple patterns can mark each binding mut independently. Here both bounds change.
 
 impl Solution {
     pub fn my_sqrt(x: i32) -> i32 {

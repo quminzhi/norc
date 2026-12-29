@@ -62,3 +62,44 @@ fn repeated_queries_have_no_side_effects() {
         assert_eq!(stack.top(), 4);
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0155")]
+fn mixed_operations_agree_with_linear_minimum() {
+    for seed in 0..5 {
+        let mut stack = MinStack::new();
+        let mut model = Vec::new();
+        for step in 0..500 {
+            if model.is_empty() || (step + seed) % 7 < 4 {
+                let x = (step * 13 + seed) % 19 - 9;
+                model.push(x);
+                stack.push(x);
+            } else {
+                model.pop();
+                stack.pop();
+            }
+            if let Some(&top) = model.last() {
+                assert_eq!(stack.top(), top, "seed {seed}, step {step}");
+                assert_eq!(
+                    stack.get_min(),
+                    *model.iter().min().unwrap(),
+                    "seed {seed}, step {step}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0155")]
+fn descending_then_unwind_at_call_limit() {
+    let mut stack = MinStack::new();
+    for i in (0..7500).rev() {
+        stack.push(i);
+    }
+    for i in 0..7500 {
+        assert_eq!(stack.top(), i);
+        assert_eq!(stack.get_min(), i);
+        stack.pop();
+    }
+}

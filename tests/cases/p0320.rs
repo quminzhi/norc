@@ -88,3 +88,45 @@ fn multi_digit_run_lengths() {
         assert!(unique.contains(x));
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0320")]
+fn decode_every_abbreviation_back_to_its_retained_positions() {
+    for word in ["abab", "zzzzz", "rustacean", "abcdefghij", "abcdeabcdeab"] {
+        let mut seen = std::collections::BTreeSet::new();
+        for text in Solution::generate_abbreviations(word.into()) {
+            let mut pos = 0;
+            let mut kept = Vec::new();
+            let mut bytes = text.bytes().peekable();
+            while let Some(c) = bytes.next() {
+                if c.is_ascii_digit() {
+                    assert_ne!(c, b'0', "{text}");
+                    let mut count = (c - b'0') as usize;
+                    while let Some(d) = bytes.next_if(u8::is_ascii_digit) {
+                        count = count * 10 + (d - b'0') as usize;
+                    }
+                    pos += count;
+                } else {
+                    assert_eq!(word.as_bytes().get(pos), Some(&c), "{text}");
+                    kept.push(pos);
+                    pos += 1;
+                }
+            }
+            assert_eq!(pos, word.len(), "{text}");
+            assert!(seen.insert(kept), "duplicate abbreviation: {text}");
+        }
+        assert_eq!(seen.len(), 1 << word.len());
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0320")]
+fn maximum_length_repeated_letters() {
+    let all = Solution::generate_abbreviations("a".repeat(15));
+    assert_eq!(all.len(), 1 << 15);
+    let unique: std::collections::HashSet<_> = all.iter().map(String::as_str).collect();
+    assert_eq!(unique.len(), all.len());
+    for text in ["15", "a14", "14a", "2a12", "10a4", "1a1a1a1a1a1a1a1"] {
+        assert!(unique.contains(text), "{text}");
+    }
+}

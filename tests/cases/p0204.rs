@@ -19,3 +19,23 @@ fn exclusive_bound() {
     assert_eq!(Solution::count_primes(100), 25);
     assert_eq!(Solution::count_primes(10000), 1229);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0204")]
+fn every_small_limit_matches_trial_division() {
+    let mut count = 0;
+    for n in 2..=256 {
+        assert_eq!(Solution::count_primes(n), count, "limit {n}");
+        if (2..n).all(|d| n % d != 0) {
+            count += 1;
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0204")]
+fn known_prime_counts_at_large_limits() {
+    for (n, expected) in [(1000, 168), (100_000, 9592), (5_000_000, 348_513)] {
+        assert_eq!(Solution::count_primes(n), expected, "limit {n}");
+    }
+}

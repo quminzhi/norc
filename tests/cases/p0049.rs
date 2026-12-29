@@ -1,5 +1,6 @@
 struct Solution;
 
+#[track_caller]
 fn check(words: Vec<String>, expected: Vec<Vec<&str>>) {
     let mut actual = Solution::group_anagrams(words);
     let mut expected: Vec<Vec<String>> = expected
@@ -59,4 +60,40 @@ fn multiplicity_matters() {
         vec!["a".to_owned(), "aa".to_owned(), "aaa".to_owned()],
         vec![vec!["a"], vec!["aa"], vec!["aaa"]],
     );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0049")]
+fn collisions_by_length_character_sum_or_letter_set() {
+    for groups in [
+        vec![vec!["ad", "da"], vec!["bc", "cb"]],
+        vec![vec!["aab", "baa"], vec!["abb", "bab"]],
+        vec![vec!["", ""], vec!["z", "z"], vec!["zz"], vec!["zzzz"]],
+        vec![vec!["az", "za", "az"], vec!["by", "yb"], vec!["cx", "xc"]],
+        vec![vec!["abc", "bca", "cab"], vec!["aabbcc"], vec!["ab", "ba"]],
+    ] {
+        let input = groups
+            .iter()
+            .flatten()
+            .rev()
+            .map(|&s| s.to_owned())
+            .collect();
+        check(input, groups);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0049")]
+fn counts_must_have_unambiguous_boundaries() {
+    // A delimiter-free key would encode both (11, 1) and (1, 11) as "111".
+    for n in [11, 22, 33] {
+        let single = n / 11;
+        let left = "a".repeat(n) + &"b".repeat(single);
+        let right = "a".repeat(single) + &"b".repeat(n);
+        let reverse: String = left.chars().rev().collect();
+        check(
+            vec![left.clone(), right.clone(), reverse.clone()],
+            vec![vec![&left, &reverse], vec![&right]],
+        );
+    }
 }

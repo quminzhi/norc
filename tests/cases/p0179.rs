@@ -27,3 +27,48 @@ fn canonical_zero() {
     assert_eq!(Solution::largest_number(vec![0, 0, 0]), "0");
     assert_eq!(Solution::largest_number(vec![0, 0, 1]), "100");
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0179")]
+fn compare_all_six_orders_of_small_triples() {
+    for a in [0, 1, 9, 10, 12, 121] {
+        for b in [0, 3, 12, 30, 1212] {
+            for c in [0, 11, 101, 121, 123] {
+                let best = [
+                    [a, b, c],
+                    [a, c, b],
+                    [b, a, c],
+                    [b, c, a],
+                    [c, a, b],
+                    [c, b, a],
+                ]
+                .map(|[a, b, c]| format!("{a}{b}{c}"))
+                .into_iter()
+                .max()
+                .unwrap();
+                let expected = if best == "000" { "0" } else { &best };
+                assert_eq!(
+                    Solution::largest_number(vec![a, b, c]),
+                    expected,
+                    "{a}, {b}, {c}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0179")]
+fn long_numeric_strings_and_many_zeros() {
+    let mut nums = vec![0; 100];
+    assert_eq!(Solution::largest_number(nums.clone()), "0");
+    nums[50] = 100;
+    assert_eq!(
+        Solution::largest_number(nums),
+        format!("1{}", "0".repeat(101))
+    );
+    assert_eq!(
+        Solution::largest_number(vec![1_000_000_000; 100]),
+        "1000000000".repeat(100)
+    );
+}

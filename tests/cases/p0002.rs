@@ -52,3 +52,43 @@ fn longer_than_machine_integers() {
         list(&expected)
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0002")]
+fn internal_zeroes_and_restarted_carries() {
+    for (a, b, expected) in [
+        (vec![8, 0, 9], vec![2, 0, 1], vec![0, 1, 0, 1]),
+        (vec![9, 9, 0, 8], vec![1], vec![0, 0, 1, 8]),
+        (vec![0, 0, 1], vec![0], vec![0, 0, 1]),
+        (vec![5, 4, 9, 1], vec![5, 5, 1], vec![0, 0, 1, 2]),
+    ] {
+        assert_eq!(
+            Solution::add_two_numbers(list(&a), list(&b)),
+            list(&expected)
+        );
+        assert_eq!(
+            Solution::add_two_numbers(list(&b), list(&a)),
+            list(&expected)
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0002")]
+fn every_pair_of_one_digit_numbers() {
+    for a in 0..=9 {
+        for b in 0..=9 {
+            let digits = (a + b)
+                .to_string()
+                .bytes()
+                .rev()
+                .map(|c| i32::from(c - b'0'))
+                .collect::<Vec<_>>();
+            assert_eq!(
+                Solution::add_two_numbers(list(&[a]), list(&[b])),
+                list(&digits),
+                "{a}+{b}"
+            );
+        }
+    }
+}

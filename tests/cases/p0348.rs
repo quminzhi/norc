@@ -43,3 +43,59 @@ fn diagonal_wins_and_draw() {
         0,
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0348")]
+fn all_winning_lines_on_the_smallest_board() {
+    // In a 2 by 2 game any two squares form a line.
+    let cells = [(0, 0), (0, 1), (1, 0), (1, 1)];
+    for &a in &cells {
+        for &b in &cells {
+            for &c in &cells {
+                if a != b && b != c && a != c {
+                    game(2, &[a, b, c], 1);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0348")]
+fn larger_boards_require_the_whole_line() {
+    game(
+        4,
+        &[(0, 0), (0, 1), (2, 2), (0, 3), (1, 1), (3, 2), (3, 3)],
+        1,
+    );
+    game(
+        4,
+        &[
+            (0, 0),
+            (1, 2),
+            (3, 3),
+            (0, 3),
+            (1, 1),
+            (2, 1),
+            (2, 3),
+            (3, 0),
+        ],
+        2,
+    );
+    game(
+        5,
+        &[
+            (4, 0),
+            (0, 0),
+            (4, 2),
+            (0, 1),
+            (4, 3),
+            (0, 2),
+            (4, 4),
+            (0, 3),
+            (2, 1),
+            (0, 4),
+        ],
+        2,
+    );
+}

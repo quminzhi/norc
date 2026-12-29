@@ -1,6 +1,7 @@
 // 14. Longest Common Prefix
 // Idea: Shrink the shared prefix of the first word as each new word is compared.
 // Time: O(n + L) for n words with L letters in total. Space: O(1) auxiliary.
+// Rust focus: The prefix borrows the first String. Only to_owned allocates the returned String.
 
 impl Solution {
     pub fn longest_common_prefix(strs: Vec<String>) -> String {

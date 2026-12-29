@@ -1,5 +1,6 @@
 struct Solution;
 
+#[track_caller]
 fn check(digits: String, mut expected: Vec<&str>) {
     let mut words = Solution::letter_combinations(digits);
     words.sort_unstable();
@@ -49,4 +50,33 @@ fn four_keys_cover_all_choices() {
     }
     let distinct: std::collections::HashSet<_> = words.iter().collect();
     assert_eq!(distinct.len(), words.len());
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0017")]
+fn every_remaining_key_on_its_own() {
+    check("3".into(), vec!["d", "e", "f"]);
+    check("4".into(), vec!["g", "h", "i"]);
+    check("5".into(), vec!["j", "k", "l"]);
+    check("6".into(), vec!["m", "n", "o"]);
+    check("8".into(), vec!["t", "u", "v"]);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0017")]
+fn repeated_four_way_keys_produce_every_ordered_word() {
+    for digits in ["77", "979", "7777", "7979", "9999"] {
+        let words = Solution::letter_combinations(digits.into());
+        let count = 4_usize.pow(digits.len() as u32);
+        assert_eq!(words.len(), count);
+        let mut distinct = std::collections::HashSet::new();
+        for word in &words {
+            assert!(distinct.insert(word));
+            assert_eq!(word.len(), digits.len());
+            for (key, letter) in digits.bytes().zip(word.bytes()) {
+                let valid = if key == b'7' { b"pqrs" } else { b"wxyz" };
+                assert!(valid.contains(&letter), "{digits} -> {word}");
+            }
+        }
+    }
 }

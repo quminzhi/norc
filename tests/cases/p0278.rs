@@ -24,9 +24,10 @@ mod judge {
 }
 use judge::Solution;
 
+#[track_caller]
 fn check(n: i32, first: i32) {
     let versions = Solution::new(n, first);
-    assert_eq!(versions.first_bad_version(n), first);
+    assert_eq!(versions.first_bad_version(n), first, "n={n}, first={first}");
     assert!(versions.isBadVersion(first));
 }
 
@@ -46,4 +47,30 @@ fn first_last_and_large_version_numbers() {
     check(20, 20);
     check(i32::MAX, i32::MAX - 5);
     check(i32::MAX, i32::MAX);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0278")]
+fn every_transition_in_short_histories() {
+    for n in 2..=64 {
+        for first in 1..=n {
+            check(n, first);
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0278")]
+fn transitions_around_the_large_midpoint() {
+    for first in [
+        1,
+        2,
+        1_073_741_823,
+        1_073_741_824,
+        1_073_741_825,
+        i32::MAX - 1,
+    ] {
+        check(i32::MAX, first);
+    }
+    check(2_000_000_000, 1_999_999_999);
 }

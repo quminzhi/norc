@@ -32,3 +32,25 @@ fn single_and_extreme_values() {
         i32::MAX
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0137")]
+fn differing_sign_and_high_bits() {
+    for x in [0, -1, 1 << 30, -(1 << 30), i32::MIN + 1, i32::MAX - 1] {
+        let (a, b) = (i32::MIN, i32::MAX);
+        assert_eq!(Solution::single_number(vec![a, b, x, b, a, a, b]), x);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0137")]
+fn triples_spread_over_distant_positions() {
+    for x in [-42, 0, -1, 10_000] {
+        let mut v = Vec::new();
+        v.extend(1..=9_999);
+        v.push(x);
+        v.extend((1..=9_999).rev());
+        v.extend(1..=9_999);
+        assert_eq!(Solution::single_number(v), x);
+    }
+}

@@ -1,6 +1,7 @@
 // 104. Maximum Depth of Binary Tree
 // Idea: Track depth alongside each pending node and keep the largest visited depth.
 // Time: O(n). Space: O(h) for tree height h.
+// Rust focus: Each cloned Rc shares the child node and can outlive the parent borrow guard.
 
 use std::cell::RefCell;
 use std::rc::Rc;

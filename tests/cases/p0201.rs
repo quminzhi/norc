@@ -27,3 +27,30 @@ fn power_of_two_boundaries() {
         1073741824
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0201")]
+fn all_byte_intervals_match_a_running_and() {
+    for left in 0..=255 {
+        let mut expected = left;
+        for right in left..=255 {
+            expected &= right;
+            assert_eq!(
+                Solution::range_bitwise_and(left, right),
+                expected,
+                "[{left}, {right}]"
+            );
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0201")]
+fn narrow_intervals_at_the_top_of_i32() {
+    for bits in 1..=30 {
+        let left = i32::MAX - ((1 << bits) - 1);
+        assert_eq!(Solution::range_bitwise_and(left, i32::MAX), left);
+        let boundary = 1 << bits;
+        assert_eq!(Solution::range_bitwise_and(boundary - 1, boundary), 0);
+    }
+}

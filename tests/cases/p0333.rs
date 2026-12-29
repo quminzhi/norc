@@ -30,3 +30,39 @@ fn strict_bounds_in_both_branches() {
 fn maximum_height_bst() {
     assert_eq!(Solution::largest_bst_subtree(right_chain(10_000)), 10_000);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0333")]
+fn deeper_descendants_break_an_ancestor_bound() {
+    for (root, want) in [
+        (tree![10, 5, 20, 1, 10, 15, 30], 3),
+        (tree![10, 5, 20, 1, 9, 10, 30], 3),
+        (tree![10, 5, 20, 1, 9, 12, 30, null, null, null, null, 7], 4),
+        (tree![0, -1, 1, -2, null, null, 2], 5),
+        (tree![0, -4, 4, -5, 1, 0, 6], 3),
+        (tree![0, -10000, 10000], 3),
+    ] {
+        assert_eq!(Solution::largest_bst_subtree(root), want);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0333")]
+fn every_labeling_of_a_three_node_tree() {
+    for parent in -2..=2 {
+        for left in -2..=2 {
+            for right in -2..=2 {
+                let expected = if left < parent && parent < right {
+                    3
+                } else {
+                    1
+                };
+                assert_eq!(
+                    Solution::largest_bst_subtree(tree![parent, left, right]),
+                    expected,
+                    "{parent}, {left}, {right}"
+                );
+            }
+        }
+    }
+}

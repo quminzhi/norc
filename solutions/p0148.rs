@@ -1,6 +1,7 @@
 // 148. Sort List
 // Idea: Merge adjacent sorted runs by relinking nodes, doubling the run width after each pass.
 // Time: O(n log n). Space: O(1).
+// Rust focus: In cut, as_mut borrows the next box and ? returns None if the link is empty.
 
 impl Solution {
     pub fn sort_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {

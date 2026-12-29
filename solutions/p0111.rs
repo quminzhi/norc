@@ -1,6 +1,8 @@
 // 111. Minimum Depth of Binary Tree
-// Idea: Breadth-first search reaches a leaf with minimum depth first.
-// Time: O(n). Space: O(w) queue for maximum level width w.
+// Idea: The first leaf in breadth-first order has minimum depth. Release any remaining
+// owned branches through the queue so that dropping a deep tree cannot exhaust the stack.
+// Time: O(n). Space: O(w) for maximum level width w.
+// Rust focus: Rc::into_inner allows dismantling only uniquely owned subtrees.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -16,6 +18,12 @@ impl Solution {
                 let node = queue.pop_front().unwrap();
                 let node = node.borrow();
                 if node.left.is_none() && node.right.is_none() {
+                    while let Some(pending) = queue.pop_front() {
+                        if let Some(cell) = Rc::into_inner(pending) {
+                            let owned = cell.into_inner();
+                            queue.extend(owned.left.into_iter().chain(owned.right));
+                        }
+                    }
                     return depth;
                 }
                 queue.extend(node.left.iter().chain(&node.right).cloned());

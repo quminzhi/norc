@@ -44,3 +44,33 @@ fn shuffles_preserve_all_values_and_reset_restores_order() {
         assert_eq!(s.reset(), values);
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0384")]
+fn reset_and_shuffle_results_are_independent_copies() {
+    let original = vec![10, 0, -1, 88, -100, 57];
+    let sampler = Solution::new(original.clone());
+    let mut saved = sampler.reset();
+    saved[0] = 11;
+    let mut shuffled = sampler.shuffle();
+    shuffled.clear();
+    assert_eq!(sampler.reset(), original);
+    assert_eq!(saved[0], 11);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0384")]
+fn larger_shuffles_remain_permutations_between_resets() {
+    for n in [2, 3, 7, 32, 200] {
+        let original: Vec<_> = (0..n).rev().map(|x| x - 100).collect();
+        let sampler = Solution::new(original.clone());
+        let mut expected = original.clone();
+        expected.sort_unstable();
+        for _ in 0..12 {
+            let mut order = sampler.shuffle();
+            order.sort_unstable();
+            assert_eq!(order, expected);
+            assert_eq!(sampler.reset(), original);
+        }
+    }
+}

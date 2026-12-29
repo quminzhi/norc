@@ -16,8 +16,11 @@ impl Solution {
         Self { indices }
     }
     fn pick(&self, target: i32) -> i32 {
+        self.pick_with(target, draw)
+    }
+    fn pick_with(&self, target: i32, choose: impl FnOnce(usize) -> usize) -> i32 {
         let positions = &self.indices[&target];
-        positions[draw(positions.len())]
+        positions[choose(positions.len())]
     }
 }
 
@@ -32,5 +35,23 @@ fn draw(n: usize) -> usize {
         if sample >= threshold {
             return (sample % bound) as usize;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_matching_index_has_one_slot() {
+        let s = Solution::new(vec![7, -1, 0, 7, -1, 7]);
+        let mut picks = [0, 1, 2].map(|slot| {
+            s.pick_with(7, |bound| {
+                assert_eq!(bound, 3);
+                slot
+            })
+        });
+        picks.sort_unstable();
+        assert_eq!(picks, [0, 3, 5]);
     }
 }

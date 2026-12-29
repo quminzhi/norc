@@ -16,7 +16,10 @@ impl Solution {
         Self { values }
     }
     fn get_random(&self) -> i32 {
-        self.values[draw(self.values.len())]
+        self.get_random_with(draw)
+    }
+    fn get_random_with(&self, choose: impl FnOnce(usize) -> usize) -> i32 {
+        self.values[choose(self.values.len())]
     }
 }
 
@@ -31,5 +34,26 @@ fn draw(n: usize) -> usize {
         if sample >= threshold {
             return (sample % bound) as usize;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_values_keep_one_slot_per_node() {
+        let head = [5, 7, 5]
+            .into_iter()
+            .fold(None, |next, val| Some(Box::new(ListNode { val, next })));
+        let sampler = Solution::new(head);
+        let mut picks = [0, 1, 2].map(|slot| {
+            sampler.get_random_with(|bound| {
+                assert_eq!(bound, 3);
+                slot
+            })
+        });
+        picks.sort_unstable();
+        assert_eq!(picks, [5, 5, 7]);
     }
 }

@@ -1,6 +1,7 @@
 // 146. LRU Cache
 // Idea: Store recency links as indices into a fixed-capacity arena. Hash keys to slots and reuse the oldest slot.
 // Time: O(1) expected per get or put. Space: O(capacity).
+// Rust focus: A slot index survives Vec reallocation. Reusing the slot requires updating the map.
 
 use std::collections::HashMap;
 

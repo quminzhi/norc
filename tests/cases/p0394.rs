@@ -30,3 +30,31 @@ fn nested_and_multidigit() {
         "abcdcde".to_owned()
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0394")]
+fn nested_groups_keep_their_own_counts_and_prefixes() {
+    for (encoded, plain) in [
+        ("1[z]1[x]", "zx"),
+        ("a2[b2[c]d]e", "abccdbccde"),
+        ("2[2[x]y3[z]]", "xxyzzzxxyzzz"),
+        ("2[a2[b]]3[c]d", "abbabbcccd"),
+        ("p1[1[1[r]]]q", "prq"),
+    ] {
+        assert_eq!(Solution::decode_string(encoded.into()), plain, "{encoded}");
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0394")]
+fn three_digit_repeats_and_maximum_decoded_length() {
+    for n in [9, 10, 99, 100, 101, 300] {
+        assert_eq!(
+            Solution::decode_string(format!("{n}[xy]2[z]")),
+            format!("{}zz", "xy".repeat(n))
+        );
+    }
+    let decoded = Solution::decode_string("200[250[ab]]".into());
+    assert_eq!(decoded.len(), 100_000);
+    assert!(decoded.as_bytes().chunks_exact(2).all(|pair| pair == b"ab"));
+}

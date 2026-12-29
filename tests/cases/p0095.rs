@@ -5,6 +5,7 @@ struct Solution;
 mod tree_support;
 use tree_support::*;
 
+#[track_caller]
 fn check(n: i32, count: usize) {
     fn inorder(root: &Tree, keys: &mut Vec<i32>) {
         if let Some(node) = root {
@@ -43,4 +44,24 @@ fn all_five_shapes() {
 fn no_missing_or_repeated_shapes() {
     check(4, 14);
     check(5, 42);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0095")]
+fn larger_catalan_families_have_unique_shapes_and_exact_keys() {
+    check(6, 132);
+    check(7, 429);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0095")]
+fn maximum_size_has_the_expected_distribution_of_roots() {
+    check(8, 1_430);
+    // For key k there are C(k-1) left shapes and C(8-k) right shapes.
+    let mut frequency = [0; 8];
+    for root in Solution::generate_trees(8) {
+        let key = root.expect("nonempty BST").borrow().val;
+        frequency[(key - 1) as usize] += 1;
+    }
+    assert_eq!(frequency, [429, 132, 84, 70, 70, 84, 132, 429]);
 }

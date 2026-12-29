@@ -1,5 +1,6 @@
 struct Solution;
 
+#[track_caller]
 fn check(a: Vec<i32>, b: Vec<i32>, k: usize) {
     let mut frequencies = std::collections::HashMap::new();
     let mut sums = vec![];
@@ -45,4 +46,23 @@ fn ties_multiplicity_and_extremes() {
         vec![-1_000_000_000, 1_000_000_000],
         2,
     );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0373")]
+fn ties_at_every_cutoff_with_negative_sums() {
+    for k in 1..=20 {
+        check(vec![-5, -5, -1, 3], vec![-3, -2, 1, 1, 5], k);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0373")]
+fn skewed_dimensions_and_extreme_sums() {
+    for k in [1, 2, 7, 19, 36] {
+        let narrow = vec![-1_000_000_000, 1_000_000_000];
+        let wide: Vec<_> = (-9..9).collect();
+        check(narrow.clone(), wide.clone(), k);
+        check(wide, narrow, k);
+    }
 }

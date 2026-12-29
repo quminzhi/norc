@@ -33,3 +33,32 @@ fn repeated_letters() {
         'b'
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0389")]
+fn every_extra_letter_in_an_already_full_alphabet() {
+    let source = "abcdefghijklmnopqrstuvwxyz";
+    for c in 'a'..='z' {
+        let mut t: String = source.chars().rev().collect();
+        t.insert(13, c);
+        assert_eq!(Solution::find_the_difference(source.into(), t), c);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0389")]
+fn high_multiplicity_and_extra_letters_at_each_end() {
+    for n in [2, 15, 255, 256, 999, 1000] {
+        let s = "y".repeat(n);
+        for c in ['a', 'y', 'z'] {
+            assert_eq!(
+                Solution::find_the_difference(s.clone(), format!("{c}{s}")),
+                c
+            );
+            assert_eq!(
+                Solution::find_the_difference(s.clone(), format!("{s}{c}")),
+                c
+            );
+        }
+    }
+}

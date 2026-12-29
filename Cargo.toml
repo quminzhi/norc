@@ -2,8 +2,61 @@
 name = "lc"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.95"
 publish = false
+build = "tools/build.rs"
 
 [features]
 practice = []
 reference = ["practice"]
+aggregate = ["reference"]
+
+[[test]]
+name = "aggregate"
+path = "tools/aggregate.rs"
+required-features = ["reference"]
+test = false
+
+[[example]]
+name = "study"
+path = "tools/study.rs"
+
+[[example]]
+name = "01_move_and_copy"
+path = "learn/labs/01_move_and_copy.rs"
+
+[[example]]
+name = "02_borrowing"
+path = "learn/labs/02_borrowing.rs"
+
+[[example]]
+name = "03_mutable_references"
+path = "learn/labs/03_mutable_references.rs"
+
+[[example]]
+name = "04_slices"
+path = "learn/labs/04_slices.rs"
+
+[[example]]
+name = "05_string_and_str"
+path = "learn/labs/05_string_and_str.rs"
+
+[[example]]
+name = "06_option_and_result"
+path = "learn/labs/06_option_and_result.rs"
+
+[[example]]
+name = "07_iterators"
+path = "learn/labs/07_iterators.rs"
+
+[[example]]
+name = "08_box_and_drop"
+path = "learn/labs/08_box_and_drop.rs"
+
+[[example]]
+name = "09_rc_and_refcell"
+path = "learn/labs/09_rc_and_refcell.rs"
+
+[[example]]
+name = "10_lifetimes"
+path = "learn/labs/10_lifetimes.rs"

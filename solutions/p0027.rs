@@ -1,6 +1,7 @@
 // 27. Remove Element
 // Idea: Compact the elements that differ from val, writing each at the next free slot.
 // Time: O(n). Space: O(1).
+// Rust focus: The returned length describes a prefix. A slice borrow suffices to overwrite it.
 
 impl Solution {
     #[allow(clippy::ptr_arg)]

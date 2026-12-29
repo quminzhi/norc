@@ -43,3 +43,28 @@ fn one_position() {
         list(&[1, 2, 3])
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0092")]
+fn every_subrange_preserves_the_surrounding_links() {
+    let input = [-4, 9, 0, 2, 3, -8, 7, 5];
+    for left in 0..input.len() {
+        for right in left..input.len() {
+            let mut expected = input;
+            expected[left..=right].reverse();
+            let result = Solution::reverse_between(list(&input), left as i32 + 1, right as i32 + 1);
+            list_support::assert_list(result, &expected);
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0092")]
+fn equal_payloads_still_require_the_nodes_to_move() {
+    let head = list(&[2, 1, 1, 1, 1, 3]);
+    let mut expected = list_support::addresses(&head);
+    expected[1..5].reverse();
+    let result = Solution::reverse_between(head, 2, 5);
+    assert_eq!(list_support::addresses(&result), expected);
+    list_support::assert_list(result, &[2, 1, 1, 1, 1, 3]);
+}

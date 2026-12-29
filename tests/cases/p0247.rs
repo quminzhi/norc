@@ -37,3 +37,36 @@ fn larger_lengths() {
         }
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0247")]
+fn exact_three_digit_set_includes_zero_in_the_middle() {
+    let mut values = Solution::find_strobogrammatic(3);
+    values.sort_unstable();
+    assert_eq!(
+        values,
+        ["101", "111", "181", "609", "619", "689", "808", "818", "888", "906", "916", "986"]
+    );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0247")]
+fn long_even_and_odd_results_are_distinct_and_complete() {
+    for (n, total) in [(7, 300), (8, 500), (9, 1500), (13, 37500), (14, 62500)] {
+        let values = Solution::find_strobogrammatic(n);
+        assert_eq!(values.len(), total);
+        let mut unique = std::collections::HashSet::new();
+        for value in &values {
+            assert!(unique.insert(value), "duplicate {value}");
+            assert_eq!(value.len(), n as usize);
+            assert!(!value.starts_with('0'));
+            assert!(
+                value.bytes().zip(value.bytes().rev()).all(|pair| matches!(
+                    pair,
+                    (b'0', b'0') | (b'1', b'1') | (b'6', b'9') | (b'8', b'8') | (b'9', b'6')
+                )),
+                "{value}"
+            );
+        }
+    }
+}

@@ -34,7 +34,10 @@ impl RandomizedSet {
         true
     }
     fn get_random(&self) -> i32 {
-        self.values[draw(self.values.len())]
+        self.get_random_with(draw)
+    }
+    fn get_random_with(&self, choose: impl FnOnce(usize) -> usize) -> i32 {
+        self.values[choose(self.values.len())]
     }
 }
 
@@ -49,5 +52,27 @@ fn draw(n: usize) -> usize {
         if sample >= threshold {
             return (sample % bound) as usize;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_remaining_value_has_one_slot() {
+        let mut set = RandomizedSet::new();
+        for value in [4, 5, 6, 7] {
+            set.insert(value);
+        }
+        assert!(set.remove(5));
+        let mut picks = [0, 1, 2].map(|slot| {
+            set.get_random_with(|bound| {
+                assert_eq!(bound, 3);
+                slot
+            })
+        });
+        picks.sort_unstable();
+        assert_eq!(picks, [4, 6, 7]);
     }
 }

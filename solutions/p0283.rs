@@ -2,6 +2,7 @@
 // Idea: Maintain the next free slot after the stable nonzero prefix. Swap each nonzero value
 // into that slot.
 // Time: O(n). Space: O(1).
+// Rust focus: The slice method swap takes one mutable borrow and permits equal indices.
 
 #[allow(clippy::ptr_arg)]
 impl Solution {

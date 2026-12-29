@@ -21,3 +21,33 @@ fn each_interior_bit_mirrors_its_position() {
         );
     }
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0190")]
+fn every_pair_of_distinct_interior_bits() {
+    for a in 1..31 {
+        for b in a + 1..31 {
+            let n = (1 << a) | (1 << b);
+            let expected = (1 << (31 - a)) | (1 << (31 - b));
+            assert_eq!(Solution::reverse_bits(n), expected, "bits {a} and {b}");
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0190")]
+fn reverse_twice_preserves_dense_and_alternating_inputs() {
+    for n in [
+        0x5555_5554,
+        0x0f0f_0f0e,
+        0x3333_3332,
+        0x7f00_00fe,
+        0x0123_4566,
+        0x4567_89aa,
+    ] {
+        let reversed = Solution::reverse_bits(n);
+        let expected: String = format!("{n:032b}").chars().rev().collect();
+        assert_eq!(format!("{reversed:032b}"), expected);
+        assert_eq!(Solution::reverse_bits(reversed), n);
+    }
+}

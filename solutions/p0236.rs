@@ -1,7 +1,7 @@
 // 236. Lowest Common Ancestor of a Binary Tree
-// Idea: Record parent links while traversing the tree. Mark ancestors of p, then ascend from
-// q until reaching the first marked node.
-// Time: O(n) expected. Space: O(n).
+// Idea: Store nodes in breadth-first order with parent indices. The larger index
+// cannot be an ancestor of the smaller one, so move it up until the indices meet.
+// Time: O(n). Space: O(n).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -12,32 +12,39 @@ impl Solution {
         p: Option<Rc<RefCell<TreeNode>>>,
         q: Option<Rc<RefCell<TreeNode>>>,
     ) -> Option<Rc<RefCell<TreeNode>>> {
-        use std::collections::{HashMap, HashSet};
-        let root = root?;
-        let mut parents = HashMap::new();
-        let mut stack = vec![root.clone()];
-        while let Some(node) = stack.pop() {
-            let data = node.borrow();
-            for child in data.left.iter().chain(&data.right) {
-                parents.insert(child.borrow().val, node.clone());
-                stack.push(child.clone());
+        let (p, q) = (p?, q?);
+        let mut nodes = vec![(root?, 0)];
+        let (mut a, mut b) = (None, None);
+        let mut i = 0;
+        while i < nodes.len() {
+            let node = nodes[i].0.clone();
+            if Rc::ptr_eq(&node, &p) {
+                a = Some(i);
             }
-        }
-        let mut ancestors = HashSet::new();
-        let mut cursor = p;
-        while let Some(node) = cursor {
-            let key = node.borrow().val;
-            ancestors.insert(key);
-            cursor = parents.get(&key).cloned();
-        }
-        cursor = q;
-        while let Some(node) = cursor {
-            let key = node.borrow().val;
-            if ancestors.contains(&key) {
-                return Some(node);
+            if Rc::ptr_eq(&node, &q) {
+                b = Some(i);
             }
-            cursor = parents.get(&key).cloned();
+            let node = node.borrow();
+            for child in node.left.iter().chain(&node.right) {
+                nodes.push((child.clone(), i));
+            }
+            i += 1;
         }
-        None
+
+        let answer = a.zip(b).map(|(mut x, mut y)| {
+            while x != y {
+                if x > y {
+                    x = nodes[x].1;
+                } else {
+                    y = nodes[y].1;
+                }
+            }
+            nodes[x].0.clone()
+        });
+        // Each child still has its own handle when its parent is released.
+        for (node, _) in nodes {
+            drop(node);
+        }
+        answer
     }
 }

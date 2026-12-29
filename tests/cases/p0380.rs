@@ -30,3 +30,45 @@ fn deleting_middle_and_last_updates_membership() {
     assert!(set.remove(0));
     assert_eq!(set.get_random(), 7);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0380")]
+fn removing_swapped_values_and_reinserting_them() {
+    let mut set = RandomizedSet::new();
+    for start in [-50, 0, 100] {
+        for v in start..start + 5 {
+            assert!(set.insert(v));
+        }
+        for i in [1, 4, 0, 2] {
+            assert!(set.remove(start + i));
+            assert!(!set.remove(start + i));
+        }
+        assert_eq!(set.get_random(), start + 3);
+        assert!(set.remove(start + 3));
+        assert!(set.insert(start + 1));
+        assert_eq!(set.get_random(), start + 1);
+        assert!(set.remove(start + 1));
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0380")]
+fn mixed_updates_match_a_set_model() {
+    let mut actual = RandomizedSet::new();
+    let mut expected = std::collections::BTreeSet::new();
+    for step in 0..300 {
+        let v = (step * 7) % 23 - 11;
+        if step % 5 < 3 {
+            assert_eq!(actual.insert(v), expected.insert(v), "insert {v} at {step}");
+        } else {
+            assert_eq!(
+                actual.remove(v),
+                expected.remove(&v),
+                "remove {v} at {step}"
+            );
+        }
+        if !expected.is_empty() {
+            assert!(expected.contains(&actual.get_random()));
+        }
+    }
+}

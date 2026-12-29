@@ -33,3 +33,36 @@ fn decimal_boundaries() {
         ]
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0386")]
+fn compare_against_decimal_string_order() {
+    for n in [
+        11, 19, 20, 89, 99, 100, 109, 119, 199, 998, 999, 1000, 1001, 1999,
+    ] {
+        let mut expected: Vec<i32> = (1..=n).collect();
+        expected.sort_by_cached_key(i32::to_string);
+        assert_eq!(Solution::lexical_order(n), expected, "n={n}");
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0386")]
+fn largest_interval_is_complete_and_strictly_ordered() {
+    let values = Solution::lexical_order(50_000);
+    assert_eq!(values.len(), 50_000);
+    let mut seen = vec![false; 50_001];
+    for &x in &values {
+        assert!(
+            (1..=50_000).contains(&x) && !seen[x as usize],
+            "invalid or repeated value {x}"
+        );
+        seen[x as usize] = true;
+    }
+    for pair in values.windows(2) {
+        assert!(
+            pair[0].to_string() < pair[1].to_string(),
+            "out of order {pair:?}"
+        );
+    }
+}

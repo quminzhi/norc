@@ -6,7 +6,6 @@
 // unmatched. Return true exactly when the whole string is correctly nested and no brackets
 // remain unmatched.
 
-#[cfg(not(feature = "reference"))]
 #[allow(unused_variables)]
 impl Solution {
     pub fn is_valid(s: String) -> bool {
@@ -15,28 +14,4 @@ impl Solution {
 }
 
 // Local tests only
-#[cfg(feature = "reference")]
-include!("../solutions/p0020.rs");
-
-struct Solution;
-
-#[test]
-#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0020")]
-fn balanced_and_nested() {
-    assert!(Solution::is_valid("()".to_owned()));
-    assert!(Solution::is_valid("()[]{}".to_owned()));
-    assert!(Solution::is_valid("{[()()]}".to_owned()));
-    assert!(Solution::is_valid("([]){}".to_owned()));
-}
-
-#[test]
-#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0020")]
-fn crossed_and_incomplete() {
-    assert!(!Solution::is_valid("([)]".to_owned()));
-    assert!(!Solution::is_valid("(]".to_owned()));
-    assert!(!Solution::is_valid(")(".to_owned()));
-    assert!(!Solution::is_valid("[".to_owned()));
-    assert!(!Solution::is_valid("}{".to_owned()));
-    assert!(!Solution::is_valid("(()".to_owned()));
-    assert!(!Solution::is_valid("())".to_owned()));
-}
+include!("cases/p0020.rs");

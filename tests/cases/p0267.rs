@@ -37,3 +37,42 @@ fn impossible_and_identical() {
         ]
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0267")]
+fn impossible_parity_survives_many_pairs() {
+    for text in ["ab", "aaabbb", "zzzzaabbcd", "abcdabcdab", "xxxxxyyyyyzzzz"] {
+        assert!(
+            Solution::generate_palindromes(text.into()).is_empty(),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0267")]
+fn independent_count_length_symmetry_and_letter_preservation() {
+    // A permutation of half the paired letters determines each result uniquely.
+    for (text, expected) in [
+        ("aa", 1),
+        ("aaabb", 2),
+        ("abcabc", 6),
+        ("baabcac", 6),
+        ("aabbccddzz", 120),
+        ("aaaaaaaabbbbbbbb", 70),
+        ("aabbccddeeffgghh", 40320),
+    ] {
+        let mut letters = text.as_bytes().to_vec();
+        letters.sort_unstable();
+        let results = Solution::generate_palindromes(text.into());
+        assert_eq!(results.len(), expected, "{text}");
+        let mut seen = std::collections::HashSet::new();
+        for word in results {
+            assert!(word.bytes().eq(word.bytes().rev()), "{word}");
+            let mut sorted = word.as_bytes().to_vec();
+            sorted.sort_unstable();
+            assert_eq!(sorted, letters);
+            assert!(seen.insert(word), "duplicate for {text}");
+        }
+    }
+}

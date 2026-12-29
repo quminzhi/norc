@@ -54,3 +54,41 @@ fn extreme_targets_should_not_overflow() {
     assert!(!nums.find(i32::MIN));
     assert!(!nums.find(i32::MAX));
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0170")]
+fn every_query_after_each_insertion_matches_distinct_index_pairs() {
+    let mut collection = TwoSum::new();
+    let mut values = Vec::new();
+    for x in [9, -3, 1, 2, -3, 9, 3, -7, 7, 0, 0] {
+        collection.add(x);
+        values.push(x);
+        for target in -20..=20 {
+            let expected = values
+                .iter()
+                .enumerate()
+                .any(|(i, &a)| values[i + 1..].iter().any(|&b| a + b == target));
+            assert_eq!(
+                collection.find(target),
+                expected,
+                "{values:?}, target {target}"
+            );
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0170")]
+fn boundary_sums_need_duplicate_insertions() {
+    for x in [-100_000, 100_000] {
+        let mut nums = TwoSum::new();
+        nums.add(x);
+        nums.add(-x);
+        assert!(!nums.find(2 * x));
+        nums.add(x);
+        assert!(nums.find(2 * x));
+        assert!(!nums.find(-2 * x));
+        assert!(!nums.find(2 * x + x.signum()));
+        assert!(nums.find(0));
+    }
+}

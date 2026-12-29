@@ -1,6 +1,7 @@
 // 20. Valid Parentheses
 // Idea: Push the matching closer for every opener and require closers in stack order.
 // Time: O(n). Space: O(n).
+// Rust focus: Vec::pop returns Option<u8>. Comparing with Some(ch) also handles an empty stack.
 
 impl Solution {
     pub fn is_valid(s: String) -> bool {

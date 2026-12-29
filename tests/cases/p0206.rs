@@ -25,3 +25,27 @@ fn even_odd_and_duplicates() {
     );
     assert_eq!(Solution::reverse_list(list(&[3, 3, 3])), list(&[3, 3, 3]));
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0206")]
+fn every_short_pattern_of_repeated_values() {
+    for mask in 0..128 {
+        let mut values: Vec<_> = (0..7)
+            .map(|i| if mask & (1 << i) == 0 { -7 } else { 9 })
+            .collect();
+        let actual = Solution::reverse_list(list(&values));
+        values.reverse();
+        list_support::assert_list(actual, &values);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0206")]
+fn odd_and_even_lengths_near_the_limit() {
+    for n in [4999, 5000] {
+        let mut values: Vec<_> = (0..n).map(|i| i - 2500).collect();
+        let actual = Solution::reverse_list(list(&values));
+        values.reverse();
+        list_support::assert_list(actual, &values);
+    }
+}

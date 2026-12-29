@@ -36,3 +36,27 @@ fn single_child_paths_and_duplicate_values() {
     check(&[Some(3), None, Some(3), Some(2), None, None, Some(2)]);
     check(&[Some(4), Some(4), Some(4), None, Some(4), Some(4)]);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0117")]
+fn every_last_level_below_four_parents() {
+    for mask in 0..256 {
+        let mut input = vec![Some(4); 7];
+        input.extend((0..8).map(|i| (mask & (1 << i) != 0).then_some(4)));
+        check(&input);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0117")]
+fn distant_cousins_continue_linking_below_large_gaps() {
+    for levels in 3..=8 {
+        let mut input = vec![Some(-1); (1 << levels) - 1];
+        // Only the two outermost nodes have children on the following level.
+        input.push(Some(9));
+        input.extend(vec![None; (1 << levels) - 2]);
+        input.push(Some(9));
+        input.extend([None, Some(3), Some(8), None, Some(7), None, None, Some(1)]);
+        check(&input);
+    }
+}

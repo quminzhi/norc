@@ -2,6 +2,7 @@
 // Idea: Move all incoming items to the outgoing stack only when it is empty. Each item
 // crosses stacks exactly once.
 // Time: O(1) amortized per operation, O(n) worst-case transfer. Space: O(n).
+// Rust focus: peek needs &mut self because a read can change the internal representation.
 
 struct MyQueue {
     incoming: Vec<i32>,

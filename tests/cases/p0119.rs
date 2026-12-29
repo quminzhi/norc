@@ -29,3 +29,26 @@ fn largest_row() {
         ]
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0119")]
+fn each_odd_or_even_row_is_symmetric_with_power_of_two_sum() {
+    for n in 5..=32 {
+        let row = Solution::get_row(n);
+        assert_eq!(row.len(), n as usize + 1);
+        assert!(row.iter().eq(row.iter().rev()));
+        assert_eq!(row.into_iter().map(i64::from).sum::<i64>(), 1_i64 << n);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0119")]
+fn adjacent_rows_reconstruct_the_next_interiors() {
+    for n in [6, 8, 15, 16, 20, 29, 30, 31, 32] {
+        let prev = Solution::get_row(n - 1);
+        let mut expected = vec![1];
+        expected.extend(prev.windows(2).map(|pair| pair[0] + pair[1]));
+        expected.push(1);
+        assert_eq!(Solution::get_row(n), expected, "row={n}");
+    }
+}

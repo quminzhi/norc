@@ -5,6 +5,7 @@ struct Solution;
 mod tree_support;
 use tree_support::*;
 
+#[track_caller]
 fn check(root: Tree, p: i32, q: i32, expected: i32) {
     assert_lca(root, p, q, expected, Solution::lowest_common_ancestor);
 }
@@ -38,4 +39,31 @@ fn deep_sibling_of_the_answer() {
     let root = tree![99_997, null, 99_998, null, 99_999];
     root.as_ref().unwrap().borrow_mut().left = right_chain(99_997);
     check(root, 99_998, 99_999, 99_998);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0236")]
+fn positions_determine_the_answer_even_when_key_order_misleads() {
+    for (a, b, answer) in [(-9, 6, 8), (-9, 4, 8), (6, 2, 6), (8, -3, 0), (2, 4, 6)] {
+        check(
+            tree![0, 8, -3, -9, 6, null, null, null, null, 2, 4],
+            a,
+            b,
+            answer,
+        );
+        check(
+            tree![0, 8, -3, -9, 6, null, null, null, null, 2, 4],
+            b,
+            a,
+            answer,
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0236")]
+fn zigzag_chain_with_ancestor_at_either_endpoint() {
+    for (a, b, answer) in [(1, 5, 1), (3, 5, 3), (5, 4, 4), (2, 4, 2), (5, 2, 2)] {
+        check(tree![1, null, 2, 3, null, null, 4, 5], a, b, answer);
+    }
 }

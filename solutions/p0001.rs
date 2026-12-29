@@ -1,6 +1,7 @@
 // 1. Two Sum
 // Idea: Look up the complement before storing each index so a number never pairs with itself.
 // Time: O(n) expected. Space: O(n).
+// Rust focus: Matching Some(&j) copies the integer out of a borrowed map entry.
 
 impl Solution {
     pub fn two_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {

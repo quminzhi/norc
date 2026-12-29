@@ -67,3 +67,49 @@ pub fn levels(root: &Tree) -> Vec<Option<i32>> {
     }
     values
 }
+
+#[allow(dead_code)]
+pub fn right_chain(size: i32) -> Tree {
+    (0..size).rev().fold(None, |right, val| {
+        Some(Rc::new(RefCell::new(TreeNode {
+            val,
+            left: None,
+            right,
+        })))
+    })
+}
+
+#[allow(dead_code)]
+pub fn assert_lca(root: Tree, p: i32, q: i32, expected: i32, solve: fn(Tree, Tree, Tree) -> Tree) {
+    fn find(root: &Tree, value: i32) -> Tree {
+        let mut stack: Vec<_> = root.iter().cloned().collect();
+        while let Some(node) = stack.pop() {
+            if node.borrow().val == value {
+                return Some(node);
+            }
+            let node = node.borrow();
+            stack.extend(node.left.iter().chain(&node.right).cloned());
+        }
+        None
+    }
+
+    let a = find(&root, p);
+    let b = find(&root, q);
+    assert!(a.is_some() && b.is_some());
+    let target = find(&root, expected).unwrap();
+    let answer = solve(root, a, b);
+    let correct = answer
+        .as_ref()
+        .is_some_and(|node| Rc::ptr_eq(node, &target));
+
+    // The returned subtree may include every node in the original tree.
+    let mut stack = vec![target];
+    stack.extend(answer);
+    while let Some(node) = stack.pop() {
+        if let Some(cell) = Rc::into_inner(node) {
+            let node = cell.into_inner();
+            stack.extend(node.left.into_iter().chain(node.right));
+        }
+    }
+    assert!(correct, "expected original node with value {expected}");
+}

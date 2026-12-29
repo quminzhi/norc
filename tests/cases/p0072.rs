@@ -46,3 +46,34 @@ fn different_edit_types() {
         3
     );
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0072")]
+fn shifts_are_cheaper_than_replacing_every_position() {
+    for (a, b, edits) in [
+        ("abcdef", "bcdefa", 2),
+        ("abcabc", "cabcab", 2),
+        ("aaaa", "baaaab", 2),
+        ("flaw", "lawn", 2),
+        ("sunday", "saturday", 3),
+        ("book", "back", 2),
+    ] {
+        assert_eq!(Solution::min_distance(a.into(), b.into()), edits);
+        assert_eq!(Solution::min_distance(b.into(), a.into()), edits);
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0072")]
+fn one_short_word_and_long_homogeneous_inputs() {
+    for (left, right) in [(1, 500), (500, 7), (250, 250), (499, 500)] {
+        assert_eq!(
+            Solution::min_distance("a".repeat(left), "b".repeat(right)),
+            left.max(right) as i32
+        );
+        assert_eq!(
+            Solution::min_distance("a".repeat(left), "a".repeat(right)),
+            left.abs_diff(right) as i32
+        );
+    }
+}

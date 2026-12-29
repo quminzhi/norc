@@ -18,6 +18,7 @@ impl Node {
     }
 }
 
+#[track_caller]
 fn check(data: &[(i32, Option<usize>)]) {
     let original: Vec<_> = data.iter().map(|&(v, _)| Node::new(v)).collect();
     for (i, node) in original.iter().enumerate() {
@@ -84,4 +85,26 @@ fn forwards_backwards_and_shared_links() {
 fn repeated_values_do_not_identify_nodes() {
     check(&[(0, Some(1)), (0, Some(2)), (0, Some(0)), (0, None)]);
     check(&[(-7, None), (-7, None)]);
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0138")]
+fn every_random_assignment_on_three_equal_nodes() {
+    let targets = [None, Some(0), Some(1), Some(2)];
+    for &a in &targets {
+        for &b in &targets {
+            for &c in &targets {
+                check(&[(5, a), (5, b), (5, c)]);
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0138")]
+fn random_edges_span_the_entire_chain() {
+    for n in [5, 64, 1000] {
+        let data: Vec<_> = (0..n).map(|i| ((i % 3) as i32, Some(n - 1 - i))).collect();
+        check(&data);
+    }
 }

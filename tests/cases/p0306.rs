@@ -23,3 +23,34 @@ fn invalid_boundaries() {
     assert!(!Solution::is_additive_number("1203".to_owned()));
     assert!(!Solution::is_additive_number("0001".to_owned()));
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0306")]
+fn carries_zero_terms_and_long_operands() {
+    for (a, b) in [(0u64, 5), (10, 0), (999, 1), (12, 34), (99, 99), (1, 9999)] {
+        let c = a + b;
+        let d = b + c;
+        let s = format!("{a}{b}{c}{d}{}", c + d);
+        assert!(Solution::is_additive_number(s.clone()), "{s}");
+    }
+    let long = 12_345_678_901_234_567_u64;
+    assert!(Solution::is_additive_number(format!("{long}1{}", long + 1)));
+    assert!(Solution::is_additive_number("0".repeat(35)));
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0306")]
+fn incomplete_final_terms_and_leading_zero_traps() {
+    for s in [
+        "0",
+        "00",
+        "0102",
+        "1123581",
+        "10102",
+        "199100198",
+        "12003",
+        "99999999999999999999999999999999999",
+    ] {
+        assert!(!Solution::is_additive_number(s.into()), "{s}");
+    }
+}

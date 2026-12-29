@@ -1,5 +1,6 @@
 struct Solution;
 
+#[track_caller]
 fn check(words: Vec<String>, mut expected: Vec<Vec<String>>) {
     let mut actual = Solution::group_strings(words);
     for row in actual.iter_mut().chain(expected.iter_mut()) {
@@ -68,4 +69,32 @@ fn multiplicity() {
             vec!["ya".to_owned()],
         ],
     );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0249")]
+fn a_shift_preserves_all_offsets_not_just_the_endpoints() {
+    let words = ["abc", "axc", "bcd", "byd", "cde", "cze", "axc"];
+    check(
+        words.map(str::to_owned).to_vec(),
+        vec![
+            ["abc", "bcd", "cde"].map(str::to_owned).to_vec(),
+            ["axc", "axc", "byd", "cze"].map(str::to_owned).to_vec(),
+        ],
+    );
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0249")]
+fn all_rotations_form_one_group_even_across_wraparound() {
+    for base in ["a", "zz", "az", "abcxyz", "aabbzz", "aaazazz"] {
+        let words: Vec<String> = (0..26)
+            .map(|delta| {
+                base.bytes()
+                    .map(|x| char::from(b'a' + (x - b'a' + delta) % 26))
+                    .collect()
+            })
+            .collect();
+        check(words.clone(), vec![words]);
+    }
 }

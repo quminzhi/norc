@@ -51,3 +51,32 @@ fn retains_shared_branches() {
     assert_eq!(Solution::min_depth(root.clone()), 2);
     assert_eq!(levels(&root), before);
 }
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0111")]
+fn first_leaf_moves_down_when_the_last_parent_gains_one_child() {
+    for depth in 2..=10 {
+        // With only one child missing, every node above this level has a child.
+        let nodes = (1 << depth) - 2;
+        for (size, expected) in [(nodes - 1, depth - 1), (nodes, depth), (nodes + 1, depth)] {
+            let root = tree_support::tree(&vec![Some(1); size]);
+            assert_eq!(Solution::min_depth(root), expected, "nodes={size}");
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(not(feature = "practice"), ignore = "cargo lc p0111")]
+fn nearest_leaf_alternates_between_left_and_right() {
+    assert_eq!(Solution::min_depth(tree![1, 2, 3, null, 4]), 2);
+    assert_eq!(Solution::min_depth(tree![1, 2, 3, null, null, 4]), 2);
+    assert_eq!(Solution::min_depth(tree![1, 2, 3, null, 4, 5, null, 6]), 3);
+    assert_eq!(
+        Solution::min_depth(tree![1, 2, 3, null, 4, 5, null, null, null, 6]),
+        3
+    );
+    assert_eq!(
+        Solution::min_depth(tree![1, null, 2, 3, null, null, 4, 5]),
+        5
+    );
+}
