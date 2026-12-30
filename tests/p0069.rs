@@ -5,10 +5,19 @@
 // that r squared <= x < (r + 1) squared. Do not call a built-in square-root or exponentiation
 // function. Be careful near the upper input limit.
 
-#[allow(unused_variables)]
 impl Solution {
     pub fn my_sqrt(x: i32) -> i32 {
-        todo!()
+        let mut low = 0;
+        let mut high = x.min(46_340);
+        while low < high {
+            let mid = (low + high + 1) / 2;
+            if mid * mid <= x {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        low
     }
 }
 

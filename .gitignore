@@ -1,5 +1,14 @@
 /target/
 /learn/book/
 /.progress.json
+/*.bundle
 .DS_Store
 __pycache__/
+
+# Share the project debug setup while keeping other editor state local.
+!/.vscode/
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/launch.json
+!/.vscode/settings.json
+!/.vscode/tasks.json
