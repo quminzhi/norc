@@ -10,6 +10,21 @@ impl Solution {
             sum += *value;
             *value = sum;
         }
+
+        // // three usages
+        // // 1.
+        // for value in &mut nums {
+        //     // ...
+        // }
+        // // 2.
+        // for value in nums.iter_mut() {
+        //     // ...
+        // }
+        // // 3.
+        // for (i, value) in nums.iter_mut().enumerate() {
+        //     // ...
+        // }
+
         nums
     }
 }

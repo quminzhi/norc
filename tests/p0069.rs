@@ -11,6 +11,7 @@ impl Solution {
         let mut high = x.min(46_340);
         while low < high {
             let mid = (low + high + 1) / 2;
+            // return the first match or the last one less than target
             if mid * mid <= x {
                 low = mid;
             } else {
@@ -19,6 +20,24 @@ impl Solution {
         }
         low
     }
+
+    // pub fn my_sqrt(x: i32) -> i32 {
+    //     let mut low = 0;
+    //     let mut high = x.min(46_340);
+    //     while low < high {
+    //         let mid = (low + high) / 2;
+    //         // return the last match or the first one greater than target
+    //         if mid * mid >= x {
+    //             high = mid;
+    //         } else {
+    //             low = mid + 1;
+    //         }
+    //     }
+    //     if low * low > x {
+    //         return low - 1
+    //     }
+    //     low
+    // }
 }
 
 // Local tests only
