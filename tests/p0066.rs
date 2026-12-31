@@ -5,10 +5,20 @@
 // with no leading zero. Add one and return the resulting digits in the same format, allowing
 // an extra digit when necessary.
 
-#[allow(unused_variables)]
 impl Solution {
-    pub fn plus_one(digits: Vec<i32>) -> Vec<i32> {
-        todo!()
+    pub fn plus_one(mut digits: Vec<i32>) -> Vec<i32> {
+        for digit in digits.iter_mut().rev() {
+            if *digit < 9 {
+                *digit += 1;
+                return digits;
+            }
+            *digit = 0;
+        }
+
+        // All digits were 9 and are now zero.
+        digits.push(0);
+        digits[0] = 1;
+        digits
     }
 }
 
